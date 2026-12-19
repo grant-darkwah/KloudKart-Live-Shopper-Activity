@@ -1,7 +1,7 @@
 """Turn raw lines into typed events, and say why a line cannot be used.
 
 Nothing is dropped here. Every line comes out, either clean or with a reject_reason. The rules and
-the evidence for them are in data_findings.md.
+the evidence for them are in deliverables/data_findings.md.
 """
 
 from pyspark.sql import functions as F

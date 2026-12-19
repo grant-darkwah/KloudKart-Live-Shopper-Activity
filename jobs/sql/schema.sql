@@ -1,7 +1,7 @@
 -- Every table and view the pipeline writes. Safe to run again: nothing is dropped.
 
 -- Category of each known product. No catalogue was supplied, so this comes from the feed, where
--- correctly spelled labels never disagree (see data_findings.md, F-05).
+-- correctly spelled labels never disagree (see deliverables/data_findings.md, F-05).
 CREATE TABLE IF NOT EXISTS products (
     product_id text PRIMARY KEY,
     category   text NOT NULL

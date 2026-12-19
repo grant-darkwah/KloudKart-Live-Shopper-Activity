@@ -1,4 +1,4 @@
-"""The agreed rules about the feed, in plain Python. The evidence for them is in data_findings.md."""
+"""The agreed rules about the feed, in plain Python. The evidence for them is in deliverables/data_findings.md."""
 
 COLUMNS = [
     "event_id",

@@ -2,7 +2,7 @@
 # Rehearse Drill 2 on the live pipeline: count the scoreboard by city as well as by category.
 # Run: bash tests/rehearse_drill_2.sh      (about 5 minutes)
 #
-# Follows runbook.md, "Drill 2", under a live feed, then its "Undo", so that the pipeline ends as it began.
+# Follows deliverables/runbook.md, "Drill 2", under a live feed, then its "Undo", so that the pipeline ends as it began.
 # The changed SQL files are in tests/drill_2_change/.
 set -euo pipefail
 cd "$(dirname "$0")/.."

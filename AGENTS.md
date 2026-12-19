@@ -126,10 +126,10 @@ the 30-second target.
 | Where duplicates are remembered | PostgreSQL, permanently. Spark's memory forgets old events and can drop very late purchases | ADR-002 |
 | What makes an event unique | Its ID **plus** its 12 original columns. The feed reuses IDs for different events | ADR-002 |
 | Same contents, new ID | Duplicate if in the same file; otherwise a separate event | ADR-002 |
-| `checkout` | Counts as a purchase; Nana to confirm | `data_findings.md` |
-| Unreadable time, cut-off row, unknown event type | Set aside with a reason | `data_findings.md` |
-| Category | The product's usual category; unknown products keep their corrected label | `data_findings.md` |
-| Unusable price or quantity | Event counts, value stays blank. Pesewas are converted to cedis | `data_findings.md` |
+| `checkout` | Counts as a purchase; Nana to confirm | `deliverables/data_findings.md` |
+| Unreadable time, cut-off row, unknown event type | Set aside with a reason | `deliverables/data_findings.md` |
+| Category | The product's usual category; unknown products keep their corrected label | `deliverables/data_findings.md` |
+| Unusable price or quantity | Event counts, value stays blank. Pesewas are converted to cedis | `deliverables/data_findings.md` |
 | Late events | Always counted. A measured threshold marks when numbers stop being provisional | ADR-003 |
 | Scoreboard | Updated only from newly inserted events, in the same transaction | ADR-002 |
 
@@ -174,12 +174,13 @@ docker-compose.yml, event_generator.py, spark/, .env.example    supplied, unchan
 docker-compose.override.yml                                     our extra services
 .env                                                            secrets, ignored by git
 jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
-investigation/  scripts behind data_findings.md
+investigation/  scripts behind deliverables/data_findings.md
 tests/        answer key, odd rows, replay, kill, lost checkpoint
 evidence/     saved output of the proofs
 loadtest/     runner and saved results
-decisions/    ADRs
-data_findings.md, latency_report.md, runbook.md, postmortem.md, client_memo.md, improvement.md
+deliverables/ the written work: data_findings.md, latency_report.md, runbook.md, postmortem.md,
+              client_memo.md, improvement.md, and decisions/ with the ADRs
+resources/    templates.md, the headings the documents must use
 ```
 
 ## Milestones
@@ -191,7 +192,7 @@ Done when Spark can write to and read from PostgreSQL, and git ignores `.env`.
 **1. Data investigation.** Run the normal feed, a flash sale and a replay into a sample folder.
 Examine headers, columns, IDs, types, times, lateness, categories, prices, file names and half-written
 files. Measure normal events per second.
-Done when `data_findings.md` is drafted with counts and the user has decided each rule.
+Done when `deliverables/data_findings.md` is drafted with counts and the user has decided each rule.
 
 **2. Pipeline.** Tables, reader, validation, writer and tests.
 Done when both checks hold on a live run.
@@ -246,25 +247,25 @@ switch deliberately anyway, and say so.
 
 ## Deliverables
 
-Use the exact headings in the shared `templates.md`.
+Use the exact headings in the shared `resources/templates.md`.
 
-- [x] `data_findings.md`: every problem, how it was found, its effect, ranked by danger to revenue,
+- [x] `deliverables/data_findings.md`: every problem, how it was found, its effect, ranked by danger to revenue,
       every row reconciled, "looked wrong, is not wrong"
 - [x] Pipeline and the SQL for every table, reproducible from the feed and `.env`
-- [x] `decisions/ADR-001`: how we write to PostgreSQL
-- [x] `decisions/ADR-002`: how events and scoreboard stay duplicate-safe
-- [x] `decisions/ADR-003`: late data, with a number and the measurement behind it
-- [x] `decisions/ADR-004`: "Is Spark justified at this volume?", with the volume where the answer flips
-- [x] `latency_report.md`: landed-to-queryable time, and whether 30 seconds held
+- [x] `deliverables/decisions/ADR-001`: how we write to PostgreSQL
+- [x] `deliverables/decisions/ADR-002`: how events and scoreboard stay duplicate-safe
+- [x] `deliverables/decisions/ADR-003`: late data, with a number and the measurement behind it
+- [x] `deliverables/decisions/ADR-004`: "Is Spark justified at this volume?", with the volume where the answer flips
+- [x] `deliverables/latency_report.md`: landed-to-queryable time, and whether 30 seconds held
 - [x] Load test: repeatable, with rate asked, rate achieved and latency per step
 - [x] Freshness alert: shown firing and clearing, with who acts and what they do first
-- [ ] `runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
+- [ ] `deliverables/runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
       checkpoint is safe to delete; tested by someone else
-- [x] `postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
-- [x] `client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
+- [x] `deliverables/postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
+- [x] `deliverables/client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
       we could not verify
-- [x] `improvement.md`, plus the improvement itself
-- [x] Stretch: `decisions/ADR-005` on the queue swap
+- [x] `deliverables/improvement.md`, plus the improvement itself
+- [x] Stretch: `deliverables/decisions/ADR-005` on the queue swap
 
 Every ADR also states the cost if we are wrong, and what survives tripling and a swap to a queue.
 

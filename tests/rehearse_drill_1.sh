@@ -30,7 +30,7 @@ sleep 3
 say "after the database undid the batch:            $(sql "SELECT events || ' events, ' || (SELECT count(*) FROM landed_files) || ' files' FROM check_rows"), connections writing: $(sql "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND objid = 52026")"
 
 until [ "$(emails STALE)" -ge 1 ]; do sleep 1; done
-say "ALERT EMAIL received. From here on, only runbook.md, 'Drill 1'"
+say "ALERT EMAIL received. From here on, only deliverables/runbook.md, 'Drill 1'"
 say "step 1, docker compose ps stream: $(docker compose ps -a stream --format '{{.Status}}')"
 docker compose up -d stream > /dev/null 2>&1
 say "step 2, docker compose up -d stream"

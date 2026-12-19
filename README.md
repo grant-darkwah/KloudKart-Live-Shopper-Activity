@@ -5,13 +5,13 @@ views, carts and purchases per category. Nothing is counted twice, even when fil
 
 | Start here | For |
 |---|---|
-| `client_memo.md` | The answer for Nana, on one page |
-| `data_findings.md` | What is wrong with the feed, and every row accounted for |
-| `latency_report.md` | Whether 30 seconds held, and the load test |
-| `decisions/` | Five decision records, including "Is Spark justified at this volume?" |
-| `runbook.md` | How to run, check and repair the system |
-| `postmortem.md` | What happened when the job was killed mid-batch |
-| `improvement.md` | The warning when carts fill but few people buy |
+| `deliverables/client_memo.md` | The answer for Nana, on one page |
+| `deliverables/data_findings.md` | What is wrong with the feed, and every row accounted for |
+| `deliverables/latency_report.md` | Whether 30 seconds held, and the load test |
+| `deliverables/decisions/` | Five decision records, including "Is Spark justified at this volume?" |
+| `deliverables/runbook.md` | How to run, check and repair the system |
+| `deliverables/postmortem.md` | What happened when the job was killed mid-batch |
+| `deliverables/improvement.md` | The warning when carts fill but few people buy |
 | `evidence/` | Saved output of the runs that the documents refer to |
 
 ## Start it

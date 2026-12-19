@@ -80,7 +80,7 @@ def write_email(kind, state, minutes, worst):
         f"What is wrong: {cause}. The limit is {TARGET_SECONDS} seconds.\n"
         "What it means: the scoreboard is missing the latest activity. What it already shows is right.\n\n"
         "Who acts: the analyst on call.\n"
-        'First step: open runbook.md at "The freshness alert fired" and run the status command there.\n'
+        'First step: open deliverables/runbook.md at "The freshness alert fired" and run the status command there.\n'
         "Tell Nana if a promotion is running: do not change a discount using the live numbers until this clears.\n",
     )
 

@@ -1,5 +1,5 @@
 -- Build the scoreboard again from the stored events, keeping the old one for comparison.
--- Run it only while the streaming job is stopped. See runbook.md, "The scoreboard must change".
+-- Run it only while the streaming job is stopped. See deliverables/runbook.md, "The scoreboard must change".
 --
 -- For a change of rule, edit the marked parts here, in schema.sql and in merge.sql in the same way.
 \set ON_ERROR_STOP on
