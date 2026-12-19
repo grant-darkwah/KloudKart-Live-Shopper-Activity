@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: bash tests/demonstrate_alert.sh
+
 15:22:59Z live feed started
 15:23:30Z streaming job frozen
 15:24:50Z streaming job released

@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: database stopped by hand under a live feed: docker compose stop db, then start
+
 Database stopped for 45 s under a live feed. Spark: 2 CPUs, 4 GB.
 15:27:24Z database stopped
 15:28:12Z database started

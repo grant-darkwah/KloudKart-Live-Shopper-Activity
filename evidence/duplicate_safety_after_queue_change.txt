@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: python3 tests/prove_duplicate_safety.py
+
 18:30:50Z 399 flash-sale files, arriving in scrambled order
 18:32:54Z killed with kill -9 during: 23863: COPY staged_rows (source, position, batch_file, landed_at, is_data, re
 18:32:55Z     files recorded before 0, after 200

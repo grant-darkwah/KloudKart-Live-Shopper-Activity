@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: bash tests/rehearse_drill_1.sh
+
 17:38:53Z live feed started
 17:39:32Z a batch is half written: transaction open for 1.1 s, not committed
 17:39:33Z JOB KILLED. Visible to queries at that moment: 47386 events, 632 files

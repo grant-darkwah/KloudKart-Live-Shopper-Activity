@@ -1,3 +1,5 @@
+Run on 2026-12-19: python3 investigation/decision_evidence.py samples/flash
+
 twins with a new ID: {'same file': 150, 'different files': 123} | times with no seconds: 4
 lines apart in the same file: [(1, 2), (2, 4), (3, 3), (4, 4), (5, 3), (6, 2), (7, 5), (8, 2), (10, 1), (11, 1), (12, 2), (13, 2)]
     events_000039 line 112 e-bcca273e62084,2026-12-19 14:09:17,s-hidden,c-hidden,9025,Groceries,purchase,1,300.94,GHS,android,Ho

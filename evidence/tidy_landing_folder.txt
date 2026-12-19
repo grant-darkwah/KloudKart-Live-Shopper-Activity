@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: stream_events.py --catch-up on a test folder, before and after moving files out
+
 50 files land and are stored:
 job exit 0
 PASSED: the database matches the answer key

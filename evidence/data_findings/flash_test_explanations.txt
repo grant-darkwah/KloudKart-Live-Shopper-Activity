@@ -1,3 +1,4 @@
+Run on 2026-12-19: python3 investigation/test_explanations.py samples/flash
 
 == same session, product and action, different ID: all pairs by seconds apart
 0 s: 841 pairs, 45% with the same spelling and quantity

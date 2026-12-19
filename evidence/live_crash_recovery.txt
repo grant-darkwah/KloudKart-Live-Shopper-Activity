@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: live job killed by hand with kill -9; Docker restarts it
+
 Live feed, job killed with kill -9 at 2026-12-19 15:09:24Z, restarted by Docker with nobody involved.
 Spark: 2 CPUs, 4 GB. No other Spark job running.
 

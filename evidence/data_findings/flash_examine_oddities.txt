@@ -1,3 +1,4 @@
+Run on 2026-12-19: python3 investigation/examine_oddities.py samples/flash
 
 == reused IDs: which columns differ (32 distinct)
       34  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'unit_price', 'device', 'city')

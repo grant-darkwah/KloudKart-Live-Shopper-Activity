@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: loadtest/latency_summary.sql on both databases, after 20-minute feeds
+
 20-minute runs side by side, started 2026-12-19T15:59:49Z. Each job: 2 CPUs, 4 GB (driver 2 GB). Database: no limit, 8-CPU 15 GB machine.
 
 database kloudkart

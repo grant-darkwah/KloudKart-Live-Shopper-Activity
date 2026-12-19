@@ -1,0 +1,103 @@
+Run on 2026-12-19, times in UTC: the steps in README.md and the tests, in an empty folder, after the code was tidied
+
+Read the speeds with care. Until 22:07:32Z the queue proof ran on the same machine, and files took up to
+82.6 s here and 99.6 s there. Counts were right throughout. The same copy was measured again at 22:20Z with no
+other test running: 40 files, median 7.2 s, worst 19.3 s, none over 30 s, difference 0.
+
+21:59:52Z copied 91 project files into an empty folder, without .env or any data
+21:59:53Z building the image without any cache
+22:01:32Z README step 3 done: db=running mailpit=running monitor=running spark=running stream=running 
+
+BEHIND 
+stalest rows, now or in the last minute: 83 s (limit 30 s)
+files waiting: 0
+last file arrived: 32 s ago
+rows landed 1622 = events 1605 + duplicates 10 + rejected 7, difference 0
+scoreboard lines that disagree with the events: 0
+same   rows {'landed': 1622, 'events': 1605, 'duplicates': 10, 'rejected': 7}
+same   reasons {'unreadable time': 1, 'cut-off row': 6, 'exact copy': 6, 'same contents, new ID, same file': 4}
+same   scoreboard {'Appliances': {'cart': 47, 'purchase': 18, 'view': 307}, 'Groceries': {'cart': 51, 'purchase': 8, 'view': 290}, 'Phones and Accessories': {'cart': 58, 'purchase': 15, 'view': 468}, 'Fashion': {'cart': 39, 'purchase': 4, 'view': 300}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+22:03:04Z re-sending the files
+same   rows {'landed': 2393, 'events': 1605, 'duplicates': 775, 'rejected': 13}
+PASSED: the database matches the answer key
+PASSED: 23 odd rows and 5 odd files handled as expected
+PASSED
+        category        | views | carts | purchases 
+------------------------+-------+-------+-----------
+ Appliances             |   307 |    47 |        18
+ Fashion                |   300 |    39 |         4
+ Groceries              |   290 |    51 |         8
+ Phones and Accessories |   468 |    58 |        15
+(4 rows)
+
+    day     | purchases | value_ghs | purchases_without_value | is_final | added_after_final 
+------------+-----------+-----------+-------------------------+----------+-------------------
+ 2026-12-19 |        45 | 100972.99 |                       1 | f        |                 0
+(1 row)
+
+22:04:41Z cart warning, from its own sample data
+Run on 2026-12-19: tests/check_cart_watch.py
+ordinary traffic: 46 checks, 0 warnings
+Fashion sales fall to a fifth: first seen after 11.0 minutes
+other categories warned: none
+PASSED
+22:04:46Z moving stored files out of the folder while the job runs and new files land
+files moved: 30, still in the folder: 14, job restarts: 0
+HEALTHY 
+stalest rows, now or in the last minute: 13 s (limit 30 s)
+files waiting: 0
+last file arrived: 27 s ago
+rows landed 3473 = events 2672 + duplicates 784 + rejected 17, difference 0
+scoreboard lines that disagree with the events: 0
+PASSED: the database matches the answer key
+ files | rows | rows_per_s | median_s | p95_s | worst_s | files_over_30_s 
+-------+------+------------+----------+-------+---------+-----------------
+    44 | 3473 |       14.9 |     11.4 |  76.2 |    82.6 |              20
+(1 row)
+
+22:05:57Z alert on a live feed
+Run on 2026-12-19, times in UTC: bash tests/demonstrate_alert.sh
+22:05:57Z live feed started
+22:06:28Z streaming job frozen
+22:07:49Z streaming job released
+22:09:33Z live feed ended
+
+Monitor log:
+22:06:55,637Z monitor lag_s=34.1 waiting=12 BAD 
+22:07:05,615Z monitor lag_s=44.1 waiting=15 BAD 
+22:07:15,622Z monitor lag_s=54.2 waiting=18 BAD 
+22:07:15,645Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+22:07:25,564Z monitor lag_s=64.2 waiting=22 BAD 
+22:07:35,558Z monitor lag_s=74.2 waiting=25 BAD 
+22:07:45,559Z monitor lag_s=84.2 waiting=28 BAD 
+22:07:55,569Z monitor lag_s=90.1 waiting=2 BAD 
+22:09:05,646Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+
+Inbox, oldest first:
+22:07:15Z to analyst-on-call@kloudkart.example | [Kloud Kart] STALE: shopper numbers are behind
+    What is wrong: 18 files are waiting; the oldest rows are 54 seconds old. The limit is 30 seconds. What it means: the scoreboard is missing the latest activity. What it already shows is right. Who acts...
+22:09:05Z to analyst-on-call@kloudkart.example | [Kloud Kart] CLEARED: shopper numbers are fresh again
+    New shopper activity is visible within 30 seconds again. The problem lasted about 1.2 minutes. Worst delay seen: 90 seconds. Nothing to do now. Rows that were waiting have been added.
+22:09:36Z password found in tracked files or logs: 0 times
+22:09:36Z duplicate safety, on a flash sale sent at full speed
+Run on 2026-12-19, times in UTC: python3 tests/prove_duplicate_safety.py
+22:09:52Z 400 flash-sale files, arriving in scrambled order
+22:13:34Z 1. after two kills, scrambled order: 68658|67913|399|346|0 (landed|events|duplicates|rejected|difference)
+22:13:34Z     PASSED: the database matches the answer key
+22:14:18Z 2. batch 1 repeated after it was already saved: 68658|67913|399|346|0 (landed|events|duplicates|rejected|difference)
+22:14:18Z     PASSED: the database matches the answer key
+22:14:19Z     events and scoreboard unchanged: True
+22:15:20Z 3. 200 files sent again under new names: 104086|67913|35644|529|0 (landed|events|duplicates|rejected|difference)
+22:15:20Z     PASSED: the database matches the answer key
+22:15:20Z     events and scoreboard unchanged: True
+22:16:19Z 4. checkpoint deleted, all files read again: 104086|67913|35644|529|0 (landed|events|duplicates|rejected|difference)
+22:16:19Z     PASSED: the database matches the answer key
+22:16:20Z     events and scoreboard unchanged: True
+22:16:20Z PASSED: nothing lost, nothing counted twice
+22:16:20Z load test runner, one short step each
+{'time': '2026-12-19T22:17:44Z', 'rate_asked': 175, 'rate_achieved': 178.0, 'rows': 5324, 'files': 66, 'median_s': 9.4, 'p95_s': 13.7, 'worst_s': 14.6, 'within_30_s': 'yes', 'files_never_stored': 0, '
+{'time': '2026-12-19T22:18:52Z', 'rate_asked': 175, 'rate_achieved': 178.1, 'rows': 5324, 'files': 66, 'median_s': 2.5, 'p95_s': 4.6, 'worst_s': 5.1, 'within_30_s': 'yes', 'files_never_stored': 0, 'dr
+22:19:04Z CLEAN REBUILD PASSED

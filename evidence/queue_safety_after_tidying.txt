@@ -1,0 +1,19 @@
+Run on 2026-12-19, times in UTC: .venv/bin/python tests/prove_queue_safety.py, after the code was tidied
+
+A clean rebuild ran on the same machine, so the 99.6 s in step 1 says nothing about normal speed.
+queue_safety.txt holds the run made alone.
+
+22:00:24Z topic test-20261219-220006, 3 partitions
+22:01:52Z job killed with kill -9 while the feed runs; 1414 rows stored
+22:03:33Z 1. live feed, job killed and restarted: 3175|3133|29|13|0 (landed|events|duplicates|rejected|difference)
+22:03:33Z     PASSED: the database matches the answer key
+22:03:34Z     seconds from queue to queryable, median, worst, files over 30 s: 44.9|99.6|22
+22:04:04Z 2. files sent again, onto the topic: 4728|3133|1576|19|0 (landed|events|duplicates|rejected|difference)
+22:04:04Z     PASSED: the database matches the answer key
+22:04:05Z     events and scoreboard unchanged: True
+22:05:13Z 3. checkpoint deleted, whole topic read again: 4728|3133|1576|19|0 (landed|events|duplicates|rejected|difference)
+22:05:13Z     PASSED: the database matches the answer key
+22:05:13Z     events and scoreboard unchanged: True
+22:07:32Z 4. same topic in batches of 60 rows: 4728|3133|1576|19|0 (landed|events|duplicates|rejected|difference)
+22:07:32Z     PASSED: the database matches the answer key
+22:07:32Z PASSED: nothing lost, nothing counted twice

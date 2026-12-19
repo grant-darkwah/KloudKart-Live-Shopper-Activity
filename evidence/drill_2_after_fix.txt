@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: bash tests/rehearse_drill_2.sh, in a separate copy of the project
+
 18:06:56Z live feed started
 18:07:26Z === Ship the change ===
 18:07:28Z job stopped. Last batch: 18:07:20,453Z writer batch=46 files=3 rows=223 new_events=219 slowest_file_s=8.6 write_s=0.0

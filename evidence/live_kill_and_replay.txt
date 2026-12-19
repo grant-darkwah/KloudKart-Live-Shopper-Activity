@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: live job killed by hand with kill -9, then 25 files sent again
+
 15:03:06Z live job killed
 15:04:20Z re-upload: 50 files became 75
 15:02:51,400Z writer batch=8 files=3 rows=263 new_events=263 slowest_file_s=10.2 write_s=0.1

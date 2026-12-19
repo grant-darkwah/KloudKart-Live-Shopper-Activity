@@ -1,3 +1,5 @@
+Run on 2026-12-19, times in UTC: the steps in README.md and the tests, in an empty folder
+
 20:50:39Z copied 87 project files into an empty folder, without .env or any data
 20:50:39Z building the image without any cache
 20:51:50Z README step 3 done: db=running mailpit=running monitor=running spark=running stream=running 

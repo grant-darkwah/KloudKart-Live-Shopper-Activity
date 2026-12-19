@@ -1,3 +1,5 @@
+Run on 2026-12-19: python3 investigation/profile_feed.py samples/normal
+
 files 400, sequence 2-401
 missing sequence numbers: [1]
 repeated sequence numbers: []

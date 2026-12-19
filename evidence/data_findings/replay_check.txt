@@ -1,3 +1,5 @@
+Run on 2026-12-19: event_generator.py --replay on a copy of samples/normal, then compared byte for byte
+
   events_000398_20261219T140737.csv  ->  events_000598_20261219T141134.csv
   events_000399_20261219T140737.csv  ->  events_000599_20261219T141134.csv
   events_000400_20261219T140737.csv  ->  events_000600_20261219T141134.csv
