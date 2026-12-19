@@ -156,7 +156,7 @@ python3 tests/compare_with_expected.py landing kloudkart    # database against t
 python3 tests/check_odd_rows.py                   # rows and files the feed has not sent yet
 docker compose exec monitor python3 jobs/monitor.py --status   # healthy or behind?
 python3 tests/check_alert_rules.py                # hours of checks played in a moment
-docker compose exec -T -e PGDATABASE=kk_test_cart monitor python3 - < tests/check_cart_watch.py   # cart warning
+docker compose run --rm -T --no-deps -v "$PWD/tests:/opt/kloudkart/tests:ro" monitor python3 tests/check_cart_watch.py   # cart warning
 bash tests/demonstrate_alert.sh                   # freeze the job, watch the alert (about 4 minutes)
 bash tests/rehearse_drill_1.sh                    # kill mid-batch, recover from the runbook (about 6 minutes)
 bash tests/rehearse_drill_2.sh                    # change the scoreboard, then undo it (about 5 minutes)
@@ -169,13 +169,13 @@ Alert inbox: http://localhost:8025. Spark UI of the job: http://localhost:4041. 
 ## Layout
 
 ```
-AGENTS.md
+README.md, AGENTS.md, AI-USAGE.md                               start here, this guide, how AI was used
 docker-compose.yml, event_generator.py, spark/, .env.example    supplied, unchanged
 docker-compose.override.yml                                     our extra services
 .env                                                            secrets, ignored by git
 jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
 investigation/  scripts behind deliverables/data_findings.md
-tests/        answer key, odd rows, replay, kill, lost checkpoint
+tests/        answer key, odd rows, replay, kill, lost checkpoint; stack.py holds the shared helpers
 evidence/     saved output of the proofs
 loadtest/     runner and saved results
 deliverables/ the written work: data_findings.md, latency_report.md, runbook.md, postmortem.md,

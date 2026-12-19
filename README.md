@@ -3,6 +3,23 @@
 Shopper events from the storefront, queryable within 30 seconds of landing, with a live scoreboard of
 views, carts and purchases per category. Nothing is counted twice, even when files are sent again.
 
+## Key results
+
+Measured on 19 December 2026. The job had 2 CPUs and 4 GB of memory, on one laptop.
+
+| Question | Answer |
+|---|---|
+| Are events queryable within 30 seconds? | Yes. The slowest of 800 files took 25.3 seconds. A crash breaks this until the job has caught up |
+| Can a re-sent afternoon be counted twice? | No, neither in the events nor on the scoreboard |
+| Does anyone hear when numbers go stale? | Yes, by email, 40 to 50 seconds after the job stops |
+| Is Spark needed at this volume? | No. A simple script kept up to 8,000 rows per second, and a tripled flash sale is 175 |
+| Do purchases match Finance? | Not proven: no Finance figures were supplied. They match the storefront's files exactly |
+
+**The one improvement beyond the brief:** an email to Nana when a category's carts fill up but few people buy,
+which is what went unseen last month. See `deliverables/improvement.md`.
+
+## Deliverables
+
 | Start here | For |
 |---|---|
 | `deliverables/client_memo.md` | The answer for Nana, on one page |
@@ -12,6 +29,7 @@ views, carts and purchases per category. Nothing is counted twice, even when fil
 | `deliverables/runbook.md` | How to run, check and repair the system |
 | `deliverables/postmortem.md` | What happened when the job was killed mid-batch |
 | `deliverables/improvement.md` | The warning when carts fill but few people buy |
+| `AI-USAGE.md` | How AI was used, and what was checked |
 | `evidence/` | Saved output of the runs that the documents refer to |
 
 ## Start it
@@ -30,6 +48,9 @@ for the containers. The scripts use only Python's standard library, except the q
 |---|---|
 | Alert inbox | http://localhost:8025 |
 | The streaming job | http://localhost:4041 |
+
+Every port opens on this computer only. The inbox and the Spark page have no login, so do not open them to a
+network. The database asks for the password in `.env`.
 
 ## Query it
 
@@ -55,6 +76,7 @@ SELECT * FROM daily_purchases;
 | `python3 tests/compare_with_expected.py landing kloudkart` | The database matches a separate recount of the files |
 | `python3 tests/check_odd_rows.py` | Rows the feed has not sent yet are handled |
 | `python3 tests/check_alert_rules.py` | When alerts fire, repeat and clear |
+| `tests/check_cart_watch.py`, started as its first lines show | When the cart warning fires, and when it stays silent |
 | `bash tests/demonstrate_alert.sh` | The alert firing and clearing on a live feed |
 | `bash tests/rehearse_drill_1.sh` | Recovery after a kill in the middle of a batch |
 | `bash tests/rehearse_drill_2.sh` | Changing the scoreboard, and undoing it |
@@ -89,6 +111,17 @@ Our own runs, all on 19 December 2026. None of them is the instructor's drill.
 | `drill_2_rehearsal.txt`, `drill_2_after_fix.txt` | The scoreboard changed and changed back. The first exposed an error in the status command; the second is after the repair |
 | `tidy_landing_folder.txt` | Old files moved out while the job keeps its place |
 | `clean_rebuild.txt` | The whole project built and tested from an empty folder |
+| `clean_rebuild_after_tidying.txt`, `queue_safety_after_tidying.txt` | Both proofs repeated on the final code |
+
+## Where errors go
+
+- **A bad row** is checked in `jobs/lib/validate.py` and stored in `rejected_rows` with its text and a reason. It
+  never stops the job.
+- **A failed batch** is undone by the database. The job stops with the full error in its log, Docker restarts
+  it, and it repeats the batch.
+- **The monitor** logs the reason when it cannot read the database or send an email, and tries again.
+
+To read the logs: `docker compose logs stream monitor`.
 
 ## How it works
 
