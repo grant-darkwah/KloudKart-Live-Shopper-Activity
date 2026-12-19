@@ -2,7 +2,19 @@
 # Docker Compose reads both files automatically.
 
 services:
+  # Every port opens on this computer only. The inbox and the Spark pages have no login, and nobody else on
+  # the network should reach the database.
+  db:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  redpanda:
+    ports: !override
+      - "127.0.0.1:${REDPANDA_KAFKA_PORT:-19092}:${REDPANDA_KAFKA_PORT:-19092}"
+
   spark:
+    ports: !override
+      - "127.0.0.1:${SPARK_UI_PORT:-4040}:4040"
     volumes:
       - ./samples:/opt/kloudkart/samples:ro  # sample feeds, for tests only
       - ./landing_load:/opt/kloudkart/landing_load:ro  # feeds of the latency and load tests
@@ -44,3 +56,6 @@ services:
   # The local inbox starts with everything else: an alert with nowhere to go is no alert.
   mailpit:
     profiles: !reset []
+    ports: !override
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"

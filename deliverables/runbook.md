@@ -18,7 +18,7 @@ For the person on call. You do not need to know the code. Run every command from
 | `monitor` | Checks freshness every 10 seconds and sends email | No alerts |
 | `mailpit` | The inbox: http://localhost:8025 | Alerts are retried until it is back |
 
-`spark` is also there, idle, for tests.
+`spark` is also there, idle, for tests. Every port opens on this computer only.
 
 ## Check the system
 

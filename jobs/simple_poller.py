@@ -16,6 +16,7 @@ import time
 from datetime import datetime, timezone
 from decimal import Decimal
 
+from lib.arguments import positive_number
 from lib.rules import CATEGORY_OF_LABEL, COLUMNS, HEADER, KIND_OF_EVENT_TYPE, STAGED_COLUMNS
 from lib.writer import BatchWriter
 
@@ -131,7 +132,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--landing", default=os.environ.get("LANDING_DIR"))
     parser.add_argument("--every", type=float, default=5, help="seconds between looks at the folder")
-    parser.add_argument("--max-files", type=int, default=1000, help="most files in one batch")
+    parser.add_argument("--max-files", type=positive_number, default=1000, help="most files in one batch")
     parser.add_argument("--catch-up", action="store_true", help="process what has landed, then stop")
     arguments = parser.parse_args()
     logging.Formatter.converter = time.gmtime

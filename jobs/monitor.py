@@ -58,6 +58,8 @@ def read_state(landing, since):
                 (list(landed),),
             ).fetchall()
     except psycopg.Error as error:
+        # The reason goes to the log. The email names only the kind, as its reader cannot act on more.
+        log.error("the database cannot be read: %s", error)
         return State(float("inf"), 0, newest, f"the database cannot be read ({type(error).__name__})")
     done = {name for name, _, _ in queryable}
     waiting = [now - landed_at for name, landed_at in landed.items() if name not in done]
@@ -119,7 +121,7 @@ def watch_carts(rules_by_category, now):
         with psycopg.connect(connect_timeout=5) as connection:
             categories = read_categories(connection, datetime.fromtimestamp(now, timezone.utc))
     except psycopg.Error as error:
-        log.warning("carts not checked: %s", type(error).__name__)
+        log.warning("carts not checked: %s", error)
         return
     for sales in categories:
         if not sales.can_judge:  # too quiet to say anything, good or bad

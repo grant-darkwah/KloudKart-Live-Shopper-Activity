@@ -13,7 +13,14 @@ samples/*
 !samples/.gitkeep
 checkpoints/
 
+# Files made while working, and archives
+*.log
+*.zip
+*.tar.gz
+
 # Local tools
+.idea/
+.DS_Store
 __pycache__/
 *.pyc
 .venv/
