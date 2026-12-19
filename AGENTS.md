@@ -13,8 +13,8 @@ Update **Status** whenever a milestone finishes.
 | 0 | Setup | Sat | Done, signed off 2026-12-19 |
 | 1 | Data investigation | Sat | Done, signed off 2026-12-19 |
 | 2 | Pipeline | Sat | Done, signed off 2026-12-19 |
-| 3 | Duplicate and crash proof | Sat | In progress |
-| 4 | Freshness alert and first runbook | Sat | Not started |
+| 3 | Duplicate and crash proof | Sat | Done, signed off 2026-12-19 |
+| 4 | Freshness alert and first runbook | Sat | In progress |
 | 5 | Latency and load test | Sun | Not started |
 | 6 | Incident drills | Sun | Not started |
 | 7 | ADRs, memo, improvement | Sun | Not started |
@@ -110,6 +110,10 @@ Views: `check_rows`, `check_scoreboard`, `file_latency`, `daily_purchases`.
 Known behaviour: Spark passes over a completely empty (0-byte) file, so it never appears in
 `landed_files`. The monitor must ignore such files.
 
+Measured on 19 December (Spark 2 CPUs, 4 GB): after `kill -9` under a live feed the job was saving again
+in 37 s with nobody involved. Files landing at that moment took up to 39 s, so a crash briefly breaks
+the 30-second target.
+
 ### Two checks that must always hold
 
 1. rows landed = events + duplicates + rejected
@@ -150,6 +154,7 @@ docker compose stop stream                        # stop the job; "start" resume
 python3 event_generator.py --cohort cohort_1 --out landing --minutes 3
 python3 tests/compare_with_expected.py landing kloudkart    # database against the answer key
 python3 tests/check_odd_rows.py                   # rows and files the feed has not sent yet
+python3 tests/prove_duplicate_safety.py           # kills, re-sent files, lost checkpoint (about 5 minutes)
 ```
 
 Spark UI of the job: http://localhost:4041. Only one copy of the job can write to a database.
@@ -164,6 +169,7 @@ docker-compose.override.yml                                     our extra servic
 jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
 investigation/  scripts behind data_findings.md
 tests/        answer key, odd rows, replay, kill, lost checkpoint
+evidence/     saved output of the proofs
 loadtest/     runner and saved results
 decisions/    ADRs
 data_findings.md, latency_report.md, runbook.md, postmortem.md, client_memo.md, improvement.md

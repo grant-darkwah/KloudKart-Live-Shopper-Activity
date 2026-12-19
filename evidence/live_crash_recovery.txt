@@ -1,0 +1,39 @@
+Live feed, job killed with kill -9 at 2026-12-19 15:09:24Z, restarted by Docker with nobody involved.
+Spark: 2 CPUs, 4 GB. No other Spark job running.
+
+2026-12-19 15:09:11,091Z writer batch=12 files=2 rows=201 new_events=201 slowest_file_s=6.5 write_s=0.1
+2026-12-19 15:09:21,465Z writer batch=13 files=4 rows=300 new_events=298 slowest_file_s=10.9 write_s=0.0
+2026-12-19 15:09:48,169Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+2026-12-19 15:10:01,610Z writer batch=14 files=9 rows=691 new_events=678 slowest_file_s=39.0 write_s=0.1
+2026-12-19 15:10:03,148Z writer batch=15 files=5 rows=430 new_events=428 slowest_file_s=13.5 write_s=0.0
+2026-12-19 15:10:11,198Z writer batch=16 files=2 rows=82 new_events=82 slowest_file_s=6.5 write_s=0.0
+2026-12-19 15:10:22,168Z writer batch=17 files=2 rows=175 new_events=168 slowest_file_s=11.5 write_s=0.1
+
+            batch_file             | data_rows | landed_to_queryable_s 
+-----------------------------------+-----------+-----------------------
+ events_000083_20261219T150916.csv |        70 |                   4.9
+ events_000084_20261219T150919.csv |        87 |                   1.9
+ events_000085_20261219T150922.csv |        53 |                  39.0
+ events_000086_20261219T150925.csv |        83 |                  36.0
+ events_000087_20261219T150928.csv |       112 |                  33.0
+ events_000088_20261219T150931.csv |       102 |                  30.0
+ events_000089_20261219T150934.csv |        40 |                  27.0
+ events_000090_20261219T150937.csv |        46 |                  24.0
+ events_000091_20261219T150940.csv |        47 |                  21.0
+ events_000092_20261219T150943.csv |        96 |                  18.0
+ events_000093_20261219T150946.csv |       112 |                  15.0
+ events_000094_20261219T150949.csv |       104 |                  13.5
+ events_000095_20261219T150952.csv |       118 |                  10.5
+ events_000096_20261219T150955.csv |        66 |                   7.5
+ events_000097_20261219T150958.csv |        40 |                   4.5
+ events_000098_20261219T151001.csv |       102 |                   1.5
+ events_000099_20261219T151004.csv |        42 |                   6.5
+ events_000100_20261219T151007.csv |        40 |                   3.5
+(18 rows)
+
+same   rows {'landed': 7754, 'events': 5733, 'duplicates': 1991, 'rejected': 30}
+same   reasons {'unreadable time': 4, 'cut-off row': 26, 'same contents, new ID, same file': 16, 'exact copy': 1975}
+same   scoreboard {'Groceries': {'cart': 168, 'purchase': 38, 'view': 1016}, 'Phones and Accessories': {'cart': 202, 'purchase': 46, 'view': 1674}, 'Appliances': {'cart': 178, 'purchase': 61, 'view': 1123}, 'Fashion': {'cart': 135, 'purchase': 19, 'view': 1073}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key

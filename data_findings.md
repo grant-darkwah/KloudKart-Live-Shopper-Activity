@@ -35,7 +35,7 @@ Worked out by `tests/expected_counts.py`, which shares no code with the pipeline
 |---|---|---|---|---|---|
 | Normal | 31,657 | 31,151 | 338 | 168 | 0 |
 | Flash sale | 68,451 | 67,706 | 399 | 346 | 0 |
-| Re-upload (answer key only so far) | 47,675 | 31,151 | 16,276 | 248 | 0 |
+| Re-upload (answer key) | 47,675 | 31,151 | 16,276 | 248 | 0 |
 
 The re-upload added 16,018 rows and changed no event or scoreboard count.
 

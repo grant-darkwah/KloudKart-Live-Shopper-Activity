@@ -1,0 +1,14 @@
+15:03:06Z live job killed
+15:04:20Z re-upload: 50 files became 75
+15:02:51,400Z writer batch=8 files=3 rows=263 new_events=263 slowest_file_s=10.2 write_s=0.1
+15:03:02,391Z writer batch=9 files=4 rows=291 new_events=289 slowest_file_s=12.2 write_s=0.2
+15:04:00,112Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+15:04:28,235Z writer batch=10 files=19 rows=1497 new_events=1471 slowest_file_s=86.0 write_s=0.3
+15:04:33,555Z writer batch=11 files=25 rows=1945 new_events=0 slowest_file_s=23.6 write_s=0.3
+automatic restarts: 1
+same   rows {'landed': 5875, 'events': 3878, 'duplicates': 1974, 'rejected': 23}
+same   reasons {'unreadable time': 3, 'cut-off row': 20, 'exact copy': 1962, 'same contents, new ID, same file': 12}
+same   scoreboard {'Groceries': {'cart': 113, 'purchase': 26, 'view': 687}, 'Phones and Accessories': {'cart': 137, 'purchase': 31, 'view': 1132}, 'Appliances': {'cart': 120, 'purchase': 41, 'view': 758}, 'Fashion': {'cart': 92, 'purchase': 13, 'view': 728}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
