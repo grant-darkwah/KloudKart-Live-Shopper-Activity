@@ -1,0 +1,12 @@
+2026-12-19 17:26:35,783Z writer batch=4 files=724 rows=58691 new_events=57785 slowest_file_s=52.2 write_s=5.1
+2026-12-19 17:26:54,031Z writer batch=5 files=1000 rows=80420 new_events=79208 slowest_file_s=60.6 write_s=5.3
+2026-12-19 17:27:12,555Z writer batch=6 files=1000 rows=81410 new_events=80187 slowest_file_s=65.7 write_s=6.0
+2026-12-19 17:27:29,430Z writer batch=7 files=1000 rows=80981 new_events=79753 slowest_file_s=68.3 write_s=4.6
+2026-12-19 17:27:44,924Z writer batch=8 files=1000 rows=81001 new_events=79775 slowest_file_s=71.0 write_s=4.8
+2026-12-19 17:27:59,592Z writer batch=9 files=1000 rows=80148 new_events=78805 slowest_file_s=72.2 write_s=4.7
+2026-12-19 17:28:12,672Z writer batch=10 files=1000 rows=81705 new_events=80401 slowest_file_s=71.9 write_s=4.6
+2026-12-19 17:28:32,699Z writer batch=11 files=1000 rows=81093 new_events=79797 slowest_file_s=78.3 write_s=4.9
+2026-12-19 17:28:46,621Z writer batch=12 files=1000 rows=81666 new_events=80421 slowest_file_s=78.7 write_s=4.7
+2026-12-19 17:28:59,515Z writer batch=13 files=1000 rows=81012 new_events=79706 slowest_file_s=78.0 write_s=4.6
+2026-12-19 17:29:11,654Z writer batch=14 files=1000 rows=81201 new_events=79957 slowest_file_s=76.7 write_s=4.3
+2026-12-19 17:29:23,018Z writer batch=15 files=904 rows=72693 new_events=71605 slowest_file_s=74.5 write_s=4.6

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import psycopg
 
-from lib.validate import STAGED_COLUMNS
+from lib.rules import STAGED_COLUMNS
 
 SQL_FOLDER = Path(__file__).parent.parent / "sql"
 WRITER_LOCK = 52026  # any fixed number: whoever holds it is the one allowed writer

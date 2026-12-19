@@ -10,21 +10,7 @@ Every reader returns the same columns, so the rest of the pipeline does not care
 
 from pyspark.sql import functions as F
 
-COLUMNS = [
-    "event_id",
-    "event_time",
-    "session_id",
-    "customer_id",
-    "product_id",
-    "category",
-    "event_type",
-    "quantity",
-    "unit_price",
-    "currency",
-    "device",
-    "city",
-]
-HEADER = ",".join(COLUMNS)
+from lib.rules import HEADER
 
 
 def read_folder(spark, folder, max_files_per_batch):

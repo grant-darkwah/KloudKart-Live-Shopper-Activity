@@ -78,6 +78,9 @@ Not fixed in 15 minutes: call the developer. The files are safe meanwhile.
 **"QUIET: no shopper activity is arriving"** is a different email. Our system is fine. Open the shop: if
 shoppers are active, call the web team, because their feed has stopped.
 
+**"Carts are filling, but few are buying"** goes to Nana, not to you. It is about the shop, not about this
+system. If asked, confirm with the status command that the numbers are fresh.
+
 ## Drill 1: the job died while writing
 
 What happens by itself: the database undoes the unfinished batch, Docker restarts the job, and the job

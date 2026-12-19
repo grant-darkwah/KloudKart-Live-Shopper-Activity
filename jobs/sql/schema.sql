@@ -123,12 +123,20 @@ SELECT batch_file, landed_at, queryable_at, data_rows,
        extract(epoch FROM queryable_at - landed_at) AS seconds
 FROM landed_files;
 
--- For Finance to compare with its own figures. Days are Ghana days (UTC).
+-- For Finance to compare with its own figures. Days are Ghana days (UTC). Events have arrived up to 30
+-- hours late, so a day is final 36 hours after it ends (ADR-003). Later ones still count, and show.
 CREATE OR REPLACE VIEW daily_purchases AS
-SELECT (event_time AT TIME ZONE 'UTC')::date AS day,
-       count(*)                              AS purchases,
-       sum(quantity * unit_price_ghs)        AS value_ghs,
-       count(*) FILTER (WHERE quantity IS NULL OR unit_price_ghs IS NULL) AS purchases_without_value
-FROM events
-WHERE kind = 'purchase'
-GROUP BY 1;
+WITH sales AS (
+    SELECT (event_time AT TIME ZONE 'UTC')::date AS day, quantity * unit_price_ghs AS value_ghs, landed_at
+    FROM events
+    WHERE kind = 'purchase'
+)
+SELECT day,
+       count(*)                                  AS purchases,
+       sum(value_ghs)                            AS value_ghs,
+       count(*) FILTER (WHERE value_ghs IS NULL) AS purchases_without_value,
+       now() >= (day + 1)::timestamp AT TIME ZONE 'UTC' + interval '36 hours' AS is_final,
+       count(*) FILTER (WHERE landed_at >= (day + 1)::timestamp AT TIME ZONE 'UTC' + interval '36 hours')
+                                                 AS added_after_final
+FROM sales
+GROUP BY day;

@@ -11,12 +11,14 @@ import os
 import smtplib
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
 import psycopg
 
 from lib.alert_rules import AlertRules
+from lib.cart_watch import read_categories, write_cart_email
 
 TARGET_SECONDS = 30  # agreed with Nana: from a file landing to its rows being queryable
 CHECK_EVERY = 10
@@ -24,6 +26,8 @@ BAD_CHECKS_TO_FIRE = 3  # a crash that heals itself in under a minute should not
 GOOD_SECONDS_TO_CLEAR = 60
 REMINDER_SECONDS = 30 * 60
 QUIET_FEED_SECONDS = 10 * 60  # the storefront normally sends a file every 3 seconds
+CART_CHECK_EVERY = 60
+CART_GOOD_SECONDS_TO_CLEAR = 5 * 60
 log = logging.getLogger("monitor")
 
 
@@ -92,10 +96,10 @@ def write_quiet_email(is_quiet, age):
     return "[Kloud Kart] CLEARED: shopper activity is arriving again", "Files are arriving again. Nothing to do.\n"
 
 
-def send(subject, text):
+def send(subject, text, to):
     """Send an email. Returns False when it could not be delivered, so that it is tried again."""
     message = EmailMessage()
-    message["Subject"], message["From"], message["To"] = subject, os.environ["ALERT_FROM"], os.environ["ALERT_TO"]
+    message["Subject"], message["From"], message["To"] = subject, os.environ["ALERT_FROM"], to
     message.set_content(text)
     try:
         with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.environ["SMTP_PORT"]), timeout=5) as server:
@@ -107,10 +111,31 @@ def send(subject, text):
     return True
 
 
+def watch_carts(rules_by_category, now):
+    """Email Nana when a category's carts fill up but its sales do not follow."""
+    try:
+        with psycopg.connect(connect_timeout=5) as connection:
+            categories = read_categories(connection, datetime.fromtimestamp(now, timezone.utc))
+    except psycopg.Error as error:
+        log.warning("carts not checked: %s", type(error).__name__)
+        return
+    for sales in categories:
+        if not sales.can_judge:  # too quiet to say anything, good or bad
+            continue
+        rules = rules_by_category.setdefault(
+            sales.category, AlertRules(BAD_CHECKS_TO_FIRE, CART_GOOD_SECONDS_TO_CLEAR, REMINDER_SECONDS)
+        )
+        kind = rules.next_message(now, sales.is_weak)
+        if kind and send(*write_cart_email(kind, sales), os.environ["SALES_ALERT_TO"]):
+            rules.sent(kind, now)
+
+
 def watch(landing):
     rules = AlertRules(BAD_CHECKS_TO_FIRE, GOOD_SECONDS_TO_CLEAR, REMINDER_SECONDS)
     last_check, worst = time.time(), 0.0
     feed_seen = quiet_open = False
+    on_call = os.environ["ALERT_TO"]
+    cart_rules, next_cart_check = {}, 0.0
     while True:
         checked_at = time.time()
         state = read_state(landing, since=last_check)
@@ -124,15 +149,20 @@ def watch(landing):
             problem_end = rules.good_since or checked_at
             minutes = (problem_end - rules.problem_since) / 60
             worst_text = "unknown, the database was unreachable" if worst == float("inf") else f"{worst:.0f} seconds"
-            if send(*write_email(kind, state, minutes, worst_text)):
+            if send(*write_email(kind, state, minutes, worst_text), on_call):
                 rules.sent(kind, checked_at)
 
         # A quiet feed is a different problem with a different owner, so it has its own message.
         age = state.newest_file_age
         is_quiet = age is not None and age > QUIET_FEED_SECONDS
         feed_seen = feed_seen or (age is not None and age < CHECK_EVERY * 2)
-        if feed_seen and is_quiet != quiet_open and send(*write_quiet_email(is_quiet, age)):
+        if feed_seen and is_quiet != quiet_open and send(*write_quiet_email(is_quiet, age), on_call):
             quiet_open = is_quiet
+
+        # Stale numbers would look like missing sales, so carts are judged only while we are up to date.
+        if not is_bad and checked_at >= next_cart_check:
+            watch_carts(cart_rules, checked_at)
+            next_cart_check = checked_at + CART_CHECK_EVERY
 
         time.sleep(max(0.0, CHECK_EVERY - (time.time() - checked_at)))
 

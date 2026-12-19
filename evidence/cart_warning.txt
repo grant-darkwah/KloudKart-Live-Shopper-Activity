@@ -1,0 +1,8 @@
+ordinary traffic: 46 checks, 0 warnings
+Fashion sales fall to a fifth: first seen after 11.0 minutes
+other categories warned: none
+   Appliances: carts 673, sales 160, usual 150, weak False
+   Fashion: carts 676, sales 24, usual 147, weak True
+   Groceries: carts 711, sales 142, usual 138, weak False
+   Phones and Accessories: carts 897, sales 204, usual 202, weak False
+PASSED

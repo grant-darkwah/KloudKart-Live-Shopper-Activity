@@ -1,0 +1,15 @@
+20-minute runs side by side, started 2026-12-19T15:59:49Z. Each job: 2 CPUs, 4 GB (driver 2 GB). Database: no limit, 8-CPU 15 GB machine.
+
+database kloudkart
+ files | rows  | rows_per_s | median_s | p95_s | worst_s | files_over_30_s 
+-------+-------+------------+----------+-------+---------+-----------------
+   400 | 31657 |       26.4 |      5.9 |  10.4 |    21.4 |               0
+(1 row)
+
+
+database kk_flash
+ files | rows  | rows_per_s | median_s | p95_s | worst_s | files_over_30_s 
+-------+-------+------------+----------+-------+---------+-----------------
+   400 | 68658 |       57.2 |      6.0 |  10.5 |    25.3 |               0
+(1 row)
+

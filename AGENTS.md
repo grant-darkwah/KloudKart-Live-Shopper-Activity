@@ -15,9 +15,9 @@ Update **Status** whenever a milestone finishes.
 | 2 | Pipeline | Sat | Done, signed off 2026-12-19 |
 | 3 | Duplicate and crash proof | Sat | Done, signed off 2026-12-19 |
 | 4 | Freshness alert and first runbook | Sat | Done, signed off 2026-12-19 |
-| 5 | Latency and load test | Sat-Sun | In progress |
-| 6 | Incident drills | Sun | Not started |
-| 7 | ADRs, memo, improvement | Sun | Not started |
+| 5 | Latency and load test | Sat | Done, signed off 2026-12-19. Verdict: Spark is not justified at this volume |
+| 6 | Incident drills | Sat | Own rehearsals in progress; instructor's drills not called yet |
+| 7 | ADRs, memo, improvement | Sun | ADR-001 to 003 and the improvement done; memo to write |
 | 8 | Clean rebuild and final check | Sun | Not started |
 | 9 | Stretch: queue swap | Sun | Only if 0-8 are done |
 
@@ -156,6 +156,7 @@ python3 tests/compare_with_expected.py landing kloudkart    # database against t
 python3 tests/check_odd_rows.py                   # rows and files the feed has not sent yet
 docker compose exec monitor python3 jobs/monitor.py --status   # healthy or behind?
 python3 tests/check_alert_rules.py                # hours of checks played in a moment
+docker compose exec -T -e PGDATABASE=kk_test_cart monitor python3 - < tests/check_cart_watch.py   # cart warning
 bash tests/demonstrate_alert.sh                   # freeze the job, watch the alert (about 4 minutes)
 python3 tests/prove_duplicate_safety.py           # kills, re-sent files, lost checkpoint (about 5 minutes)
 ```

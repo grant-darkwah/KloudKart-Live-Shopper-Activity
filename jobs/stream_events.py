@@ -21,7 +21,7 @@ def parse_arguments():
     parser.add_argument("--landing", default=os.environ.get("LANDING_DIR"))
     parser.add_argument("--checkpoint", default=default_checkpoint)
     parser.add_argument("--every", type=int, default=10, help="seconds between batches")
-    parser.add_argument("--max-files", type=int, default=200, help="most files in one batch")
+    parser.add_argument("--max-files", type=int, default=1000, help="most files in one batch")
     parser.add_argument("--catch-up", action="store_true", help="process what has landed, then stop")
     return parser.parse_args()
 

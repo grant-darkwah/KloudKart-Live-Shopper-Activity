@@ -5,6 +5,7 @@ services:
   spark:
     volumes:
       - ./samples:/opt/kloudkart/samples:ro  # sample feeds, for tests only
+      - ./landing_load:/opt/kloudkart/landing_load:ro  # feeds of the latency and load tests
 
   # The streaming job. It has the same limits as the spark container, starts with
   # "docker compose up -d", and Docker restarts it if it crashes.
@@ -33,6 +34,7 @@ services:
       SMTP_PORT: "1025"
       ALERT_FROM: scoreboard@kloudkart.example
       ALERT_TO: ${ALERT_TO:-analyst-on-call@kloudkart.example}
+      SALES_ALERT_TO: ${SALES_ALERT_TO:-nana.adjei@kloudkart.example}
     ports: !override []
 
   # The local inbox starts with everything else: an alert with nowhere to go is no alert.
