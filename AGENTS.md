@@ -18,7 +18,7 @@ Update **Status** whenever a milestone finishes.
 | 5 | Latency and load test | Sat | Done, signed off 2026-12-19. Verdict: Spark is not justified at this volume |
 | 6 | Incident drills | Sat | Both rehearsed and signed off 2026-12-19. Instructor's own drills not called yet |
 | 7 | ADRs, memo, improvement | Sat | Written; memo waiting for the user's check |
-| 8 | Clean rebuild and final check | Sat | In progress |
+| 8 | Clean rebuild and final check | Sat | Rebuild passed 2026-12-19; waiting for the user's final read |
 | 9 | Stretch: queue swap | Sun | Only if 0-8 are done |
 
 ## The goal
@@ -247,22 +247,22 @@ switch deliberately anyway, and say so.
 
 Use the exact headings in the shared `templates.md`.
 
-- [ ] `data_findings.md`: every problem, how it was found, its effect, ranked by danger to revenue,
+- [x] `data_findings.md`: every problem, how it was found, its effect, ranked by danger to revenue,
       every row reconciled, "looked wrong, is not wrong"
-- [ ] Pipeline and the SQL for every table, reproducible from the feed and `.env`
-- [ ] `decisions/ADR-001`: how we write to PostgreSQL
-- [ ] `decisions/ADR-002`: how events and scoreboard stay duplicate-safe
-- [ ] `decisions/ADR-003`: late data, with a number and the measurement behind it
-- [ ] `decisions/ADR-004`: "Is Spark justified at this volume?", with the volume where the answer flips
-- [ ] `latency_report.md`: landed-to-queryable time, and whether 30 seconds held
-- [ ] Load test: repeatable, with rate asked, rate achieved and latency per step
-- [ ] Freshness alert: shown firing and clearing, with who acts and what they do first
+- [x] Pipeline and the SQL for every table, reproducible from the feed and `.env`
+- [x] `decisions/ADR-001`: how we write to PostgreSQL
+- [x] `decisions/ADR-002`: how events and scoreboard stay duplicate-safe
+- [x] `decisions/ADR-003`: late data, with a number and the measurement behind it
+- [x] `decisions/ADR-004`: "Is Spark justified at this volume?", with the volume where the answer flips
+- [x] `latency_report.md`: landed-to-queryable time, and whether 30 seconds held
+- [x] Load test: repeatable, with rate asked, rate achieved and latency per step
+- [x] Freshness alert: shown firing and clearing, with who acts and what they do first
 - [ ] `runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
       checkpoint is safe to delete; tested by someone else
-- [ ] `postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
-- [ ] `client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
+- [x] `postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
+- [x] `client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
       we could not verify
-- [ ] `improvement.md`, plus the improvement itself
+- [x] `improvement.md`, plus the improvement itself
 - [ ] Stretch: `decisions/ADR-005` on the queue swap
 
 Every ADR also states the cost if we are wrong, and what survives tripling and a swap to a queue.
