@@ -108,18 +108,21 @@ Use this when a change alters how the scoreboard is grouped or counted. We rebui
 events and start on a new checkpoint. Files wait in `landing/` meanwhile.
 
 1. Edit the parts marked `CHANGE HERE` in `jobs/sql/rebuild_scoreboard.sql`. Make the same change to the
-   `scoreboard_minute` table and `check_scoreboard` view in `jobs/sql/schema.sql`, and to step 5 of
+   `scoreboard_minute` table and `check_scoreboard` view in `jobs/sql/schema.sql`, and to steps 4 and 5 of
    `jobs/sql/merge.sql`.
 2. Stop the job: `docker compose stop stream`.
-3. Write down the last batch: `docker compose logs --tail 3 stream`.
+3. Save the log, because starting on a new checkpoint replaces the container and its log:
+   `docker compose logs -t stream > before_change.log`. The last `batch=` line is where you stopped.
 4. Rebuild:
    ```
    docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < jobs/sql/rebuild_scoreboard.sql
    ```
-   The three rows it prints must have identical totals. If they differ, go to "Undo" below.
+   The three rows it prints must have identical totals. If they differ, go to "Undo" below. From now until
+   the job starts, the scoreboard check is not available. That is expected.
 5. In `.env`, set `CHECKPOINT_NAME` to a new name, such as `stream_events_v2`. The old checkpoint stays
    where it is; do not delete it.
-6. Start the job: `docker compose up -d stream`. It reads the whole `landing/` folder again, recognises
+6. Start the job: `docker compose up -d stream`. Expect a STALE email followed by an all-clear, because the
+   numbers stand still for about a minute. It reads the whole `landing/` folder again, recognises
    every file it already stored, and adds only those that arrived while it was stopped.
 7. Run the status command. It must say `HEALTHY`, `difference 0`, and 0 scoreboard lines that disagree.
 8. Keep `scoreboard_minute_old` until Nana has accepted the new scoreboard.

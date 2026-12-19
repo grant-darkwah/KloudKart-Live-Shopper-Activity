@@ -1,0 +1,86 @@
+17:44:25Z live feed started
+17:44:55Z === Ship the change ===
+17:44:57Z job stopped. Last batch: 17:44:50,727Z writer batch=190 files=4 rows=335 new_events=330 slowest_file_s=10.2 write_s=0.1
+----------------+-------+-------+-----------
+ old scoreboard | 46560 |  7031 |      1565
+ new scoreboard | 46560 |  7031 |      1565
+ stored events  | 46560 |  7031 |      1565
+(3 rows)
+
+Traceback (most recent call last):
+  File "/opt/kloudkart/jobs/monitor.py", line 201, in <module>
+    main()
+  File "/opt/kloudkart/jobs/monitor.py", line 193, in main
+    print_status(landing)
+  File "/opt/kloudkart/jobs/monitor.py", line 182, in print_status
+    wrong = connection.execute("SELECT count(*) FROM check_scoreboard").fetchone()[0]
+  File "/usr/local/lib/python3.10/dist-packages/psycopg/connection.py", line 304, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedTable: relation "check_scoreboard" does not exist
+LINE 1: SELECT count(*) FROM check_scoreboard
+                             ^
+17:44:59Z scoreboard rebuilt. Files landed but not stored: files waiting: 3
+17:45:44Z job started on checkpoint stream_events_by_city:
+17:45:21,333Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events_by_city
+17:45:43,593Z writer batch=0 files=10 rows=771 new_events=761 slowest_file_s=51.0 write_s=0.7
+17:46:46Z status:
+HEALTHY 
+stalest rows, now or in the last minute: 10 s (limit 30 s)
+files waiting: 3
+last file arrived: 1 s ago
+rows landed 60761 = events 57931 + duplicates 2527 + rejected 303, difference 0
+scoreboard lines that disagree with the events: 0
+17:47:08Z purchases by city, from the new scoreboard:
+    city    | views | carts | purchases 
+------------+-------+-------+-----------
+ Accra      |  9582 |  1462 |       348
+ Cape Coast |  5365 |   847 |       210
+ Ho         |  5159 |   731 |       161
+ Kumasi     |  4862 |   736 |       133
+ Lagos      |  5033 |   770 |       147
+ Sunyani    |  4705 |   697 |       123
+ Takoradi   |  4933 |   758 |       155
+ Tamale     |  4704 |   688 |       167
+ Tema       |  5078 |   758 |       214
+(9 rows)
+
+17:47:08Z === Undo it, as the runbook describes ===
+17:47:10Z job stopped. Last batch: 17:47:01,085Z writer batch=9 files=3 rows=229 new_events=229 slowest_file_s=8.4 write_s=0.0
+----------------+-------+-------+-----------
+ old scoreboard | 49421 |  7447 |      1658
+ new scoreboard | 49421 |  7447 |      1658
+ stored events  | 49421 |  7447 |      1658
+(3 rows)
+
+Traceback (most recent call last):
+  File "/opt/kloudkart/jobs/monitor.py", line 201, in <module>
+    main()
+  File "/opt/kloudkart/jobs/monitor.py", line 193, in main
+    print_status(landing)
+  File "/opt/kloudkart/jobs/monitor.py", line 182, in print_status
+    wrong = connection.execute("SELECT count(*) FROM check_scoreboard").fetchone()[0]
+  File "/usr/local/lib/python3.10/dist-packages/psycopg/connection.py", line 304, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedTable: relation "check_scoreboard" does not exist
+LINE 1: SELECT count(*) FROM check_scoreboard
+                             ^
+17:47:12Z scoreboard rebuilt. Files landed but not stored: files waiting: 4
+17:47:47Z job started on checkpoint stream_events:
+17:47:33,153Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+17:47:46,872Z writer batch=191 files=11 rows=838 new_events=827 slowest_file_s=45.2 write_s=0.1
+17:48:49Z status:
+HEALTHY 
+stalest rows, now or in the last minute: 10 s (limit 30 s)
+files waiting: 0
+last file arrived: 28 s ago
+rows landed 63547 = events 60672 + duplicates 2552 + rejected 323, difference 0
+scoreboard lines that disagree with the events: 0
+17:48:51Z live feed ended
+17:49:11Z recount from the landing folder:
+same   rows {'landed': 63547, 'events': 60672, 'duplicates': 2552, 'rejected': 323}
+same   reasons {'unreadable time': 158, 'cut-off row': 165, 'same contents, new ID, same file': 196, 'exact copy': 2356}
+same   scoreboard {'Groceries': {'cart': 1819, 'purchase': 353, 'view': 11723}, 'Phones and Accessories': {'cart': 2379, 'purchase': 543, 'view': 16033}, 'Fashion': {'cart': 1694, 'purchase': 326, 'view': 11599}, 'Appliances': {'cart': 1839, 'purchase': 494, 'view': 11870}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+17:49:13Z checkpoints kept: flash load stream_events stream_events_by_city test_flash test_normal test_odd test_safety 

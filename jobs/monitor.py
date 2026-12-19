@@ -179,7 +179,10 @@ def print_status(landing):
         print(f"last file arrived: {state.newest_file_age:.0f} s ago")
     with psycopg.connect() as connection:
         rows = connection.execute("SELECT * FROM check_rows").fetchone()
-        wrong = connection.execute("SELECT count(*) FROM check_scoreboard").fetchone()[0]
+        try:
+            wrong = connection.execute("SELECT count(*) FROM check_scoreboard").fetchone()[0]
+        except psycopg.errors.UndefinedTable:
+            wrong = "not known: the scoreboard was rebuilt and the job has not started since"
     print("rows landed {} = events {} + duplicates {} + rejected {}, difference {}".format(*rows))
     print(f"scoreboard lines that disagree with the events: {wrong}")
 

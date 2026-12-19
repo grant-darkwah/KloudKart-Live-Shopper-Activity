@@ -1,0 +1,87 @@
+17:38:53Z live feed started
+17:39:32Z a batch is half written: transaction open for 1.1 s, not committed
+17:39:33Z JOB KILLED. Visible to queries at that moment: 47386 events, 632 files
+17:39:38Z after the database undid the batch:            47386 events, 632 files, connections writing: 0
+17:40:21Z ALERT EMAIL received. From here on, only runbook.md, 'Drill 1'
+17:40:21Z step 1, docker compose ps stream: Exited (137) 48 seconds ago
+17:40:22Z step 2, docker compose up -d stream
+17:40:57Z step 3, first new batch line
+17:42:00Z step 4, status command says HEALTHY
+17:42:10Z ALL-CLEAR EMAIL received
+17:43:54Z live feed ended
+17:44:14Z step 5, recount from the landing folder:
+same   rows {'landed': 57198, 'events': 54414, 'duplicates': 2495, 'rejected': 289}
+same   reasons {'unreadable time': 141, 'cut-off row': 148, 'same contents, new ID, same file': 178, 'exact copy': 2317}
+same   scoreboard {'Groceries': {'cart': 1633, 'purchase': 320, 'view': 10514}, 'Phones and Accessories': {'cart': 2133, 'purchase': 487, 'view': 14360}, 'Fashion': {'cart': 1525, 'purchase': 298, 'view': 10402}, 'Appliances': {'cart': 1651, 'purchase': 437, 'view': 10654}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+HEALTHY 
+stalest rows, now or in the last minute: 10 s (limit 30 s)
+files waiting: 0
+last file arrived: 26 s ago
+rows landed 57198 = events 54414 + duplicates 2495 + rejected 289, difference 0
+scoreboard lines that disagree with the events: 0
+
+Job log:
+17:39:12,476Z writer batch=164 files=2 rows=201 new_events=201 slowest_file_s=18.4 write_s=0.2
+17:39:15,587Z writer batch=165 files=5 rows=353 new_events=351 slowest_file_s=15.5 write_s=0.1
+17:39:21,263Z writer batch=166 files=2 rows=195 new_events=190 slowest_file_s=6.2 write_s=0.0
+17:40:44,369Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+17:40:55,735Z writer batch=167 files=3 rows=188 new_events=186 slowest_file_s=94.7 write_s=0.0
+17:40:58,629Z writer batch=168 files=29 rows=2343 new_events=2309 slowest_file_s=88.5 write_s=0.2
+17:41:01,035Z writer batch=169 files=1 rows=112 new_events=110 slowest_file_s=3.8 write_s=0.0
+17:41:11,043Z writer batch=170 files=4 rows=257 new_events=255 slowest_file_s=10.8 write_s=0.0
+17:41:20,765Z writer batch=171 files=3 rows=286 new_events=281 slowest_file_s=8.6 write_s=0.0
+17:41:30,730Z writer batch=172 files=3 rows=229 new_events=229 slowest_file_s=9.5 write_s=0.0
+17:41:40,694Z writer batch=173 files=4 rows=256 new_events=251 slowest_file_s=10.5 write_s=0.0
+17:41:50,731Z writer batch=174 files=3 rows=248 new_events=247 slowest_file_s=8.5 write_s=0.0
+17:42:00,990Z writer batch=175 files=3 rows=236 new_events=232 slowest_file_s=9.7 write_s=0.0
+17:42:10,959Z writer batch=176 files=4 rows=420 new_events=408 slowest_file_s=10.7 write_s=0.0
+17:42:20,534Z writer batch=177 files=3 rows=215 new_events=213 slowest_file_s=8.3 write_s=0.0
+17:42:30,521Z writer batch=178 files=3 rows=188 new_events=185 slowest_file_s=9.3 write_s=0.0
+17:42:40,566Z writer batch=179 files=4 rows=280 new_events=277 slowest_file_s=10.3 write_s=0.0
+17:42:50,519Z writer batch=180 files=3 rows=258 new_events=249 slowest_file_s=8.2 write_s=0.0
+17:43:00,434Z writer batch=181 files=3 rows=246 new_events=245 slowest_file_s=9.1 write_s=0.0
+17:43:10,576Z writer batch=182 files=4 rows=300 new_events=290 slowest_file_s=10.3 write_s=0.1
+17:43:20,448Z writer batch=183 files=3 rows=260 new_events=256 slowest_file_s=8.1 write_s=0.0
+17:43:30,390Z writer batch=184 files=3 rows=152 new_events=146 slowest_file_s=9.1 write_s=0.0
+17:43:40,574Z writer batch=185 files=4 rows=316 new_events=306 slowest_file_s=10.3 write_s=0.0
+17:43:50,579Z writer batch=186 files=3 rows=266 new_events=263 slowest_file_s=8.2 write_s=0.0
+17:44:00,628Z writer batch=187 files=1 rows=91 new_events=90 slowest_file_s=9.3 write_s=0.0
+
+Monitor log:
+17:38:59,689Z monitor lag_s=5.6 waiting=2 ok 
+17:39:09,698Z monitor lag_s=15.6 waiting=6 ok 
+17:39:19,689Z monitor lag_s=18.4 waiting=2 ok 
+17:39:29,705Z monitor lag_s=8.6 waiting=3 ok 
+17:39:39,787Z monitor lag_s=18.6 waiting=7 ok 
+17:39:49,714Z monitor lag_s=28.6 waiting=10 ok 
+17:39:59,724Z monitor lag_s=38.6 waiting=13 BAD 
+17:40:09,733Z monitor lag_s=48.6 waiting=17 BAD 
+17:40:19,747Z monitor lag_s=58.6 waiting=20 BAD 
+17:40:19,916Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+17:40:29,902Z monitor lag_s=68.7 waiting=23 BAD 
+17:40:39,761Z monitor lag_s=78.7 waiting=27 BAD 
+17:40:49,789Z monitor lag_s=88.7 waiting=30 BAD 
+17:40:59,766Z monitor lag_s=94.7 waiting=1 BAD 
+17:41:09,774Z monitor lag_s=9.6 waiting=4 ok 
+17:41:19,792Z monitor lag_s=10.8 waiting=3 ok 
+17:41:29,889Z monitor lag_s=8.6 waiting=3 ok 
+17:41:39,802Z monitor lag_s=9.6 waiting=4 ok 
+17:41:49,806Z monitor lag_s=10.5 waiting=3 ok 
+17:41:59,899Z monitor lag_s=8.6 waiting=3 ok 
+17:42:09,826Z monitor lag_s=9.7 waiting=4 ok 
+17:42:09,838Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+17:42:19,833Z monitor lag_s=10.7 waiting=3 ok 
+17:42:29,843Z monitor lag_s=8.6 waiting=3 ok 
+17:42:39,855Z monitor lag_s=9.6 waiting=4 ok 
+17:42:49,861Z monitor lag_s=10.3 waiting=3 ok 
+17:42:59,871Z monitor lag_s=8.6 waiting=3 ok 
+17:43:09,881Z monitor lag_s=9.6 waiting=4 ok 
+17:43:19,891Z monitor lag_s=10.3 waiting=3 ok 
+17:43:29,901Z monitor lag_s=8.6 waiting=3 ok 
+17:43:39,910Z monitor lag_s=9.6 waiting=4 ok 
+17:43:49,921Z monitor lag_s=10.3 waiting=3 ok 
+17:43:59,938Z monitor lag_s=8.6 waiting=1 ok 
+17:44:09,939Z monitor lag_s=9.3 waiting=0 ok 

@@ -16,9 +16,9 @@ Update **Status** whenever a milestone finishes.
 | 3 | Duplicate and crash proof | Sat | Done, signed off 2026-12-19 |
 | 4 | Freshness alert and first runbook | Sat | Done, signed off 2026-12-19 |
 | 5 | Latency and load test | Sat | Done, signed off 2026-12-19. Verdict: Spark is not justified at this volume |
-| 6 | Incident drills | Sat | Own rehearsals in progress; instructor's drills not called yet |
-| 7 | ADRs, memo, improvement | Sun | ADR-001 to 003 and the improvement done; memo to write |
-| 8 | Clean rebuild and final check | Sun | Not started |
+| 6 | Incident drills | Sat | Both rehearsed and signed off 2026-12-19. Instructor's own drills not called yet |
+| 7 | ADRs, memo, improvement | Sat | Written; memo waiting for the user's check |
+| 8 | Clean rebuild and final check | Sat | In progress |
 | 9 | Stretch: queue swap | Sun | Only if 0-8 are done |
 
 ## The goal
@@ -158,6 +158,8 @@ docker compose exec monitor python3 jobs/monitor.py --status   # healthy or behi
 python3 tests/check_alert_rules.py                # hours of checks played in a moment
 docker compose exec -T -e PGDATABASE=kk_test_cart monitor python3 - < tests/check_cart_watch.py   # cart warning
 bash tests/demonstrate_alert.sh                   # freeze the job, watch the alert (about 4 minutes)
+bash tests/rehearse_drill_1.sh                    # kill mid-batch, recover from the runbook (about 6 minutes)
+bash tests/rehearse_drill_2.sh                    # change the scoreboard, then undo it (about 5 minutes)
 python3 tests/prove_duplicate_safety.py           # kills, re-sent files, lost checkpoint (about 5 minutes)
 ```
 
