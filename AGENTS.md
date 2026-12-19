@@ -11,8 +11,8 @@ Update **Status** whenever a milestone finishes.
 |---|---|---|---|
 | - | `AGENTS.md` | Sat | Approved by the user, 19 December 2026 |
 | 0 | Setup | Sat | Done, signed off 2026-12-19 |
-| 1 | Data investigation | Sat | In progress |
-| 2 | Pipeline | Sat | Not started |
+| 1 | Data investigation | Sat | Done, signed off 2026-12-19 |
+| 2 | Pipeline | Sat | In progress |
 | 3 | Duplicate and crash proof | Sat | Not started |
 | 4 | Freshness alert and first runbook | Sat | Not started |
 | 5 | Latency and load test | Sun | Not started |
@@ -88,7 +88,7 @@ generator -> landing/ -> [reader] -> [validate] -> [one DB transaction per batch
   file, landed time and raw line. It reads whole files, so missing headers and extra columns can be
   handled instead of silently shifting values into the wrong fields.
 - **Validate:** explicit types. Bad rows go to `rejected_rows` with the original text and a reason.
-- **Write:** one transaction per batch. Insert events, skipping known event IDs; add only newly
+- **Write:** one transaction per batch. Insert events, skipping known ones; add only newly
   inserted events to the scoreboard; save duplicates, rejects and file records. All or nothing.
 - **Row identity:** (source, position), meaning file and line, or partition and offset for a queue.
   Reading something again never inflates any count.
@@ -112,8 +112,13 @@ generator -> landing/ -> [reader] -> [validate] -> [one DB transaction per batch
 
 | Topic | Decision | Final in |
 |---|---|---|
-| Where duplicates are remembered | PostgreSQL, permanently. Spark's memory forgets old IDs and can drop very late purchases | ADR-002 |
-| Same event ID, different details | Keep the first, set the second aside with a reason, investigate | After milestone 1 |
+| Where duplicates are remembered | PostgreSQL, permanently. Spark's memory forgets old events and can drop very late purchases | ADR-002 |
+| What makes an event unique | Its ID **plus** its 12 original columns. The feed reuses IDs for different events | ADR-002 |
+| Same contents, new ID | Duplicate if in the same file; otherwise a separate event | ADR-002 |
+| `checkout` | Counts as a purchase; Nana to confirm | `data_findings.md` |
+| Unreadable time, cut-off row, unknown event type | Set aside with a reason | `data_findings.md` |
+| Category | The product's usual category; unknown products keep their corrected label | `data_findings.md` |
+| Unusable price or quantity | Event counts, value stays blank. Pesewas are converted to cedis | `data_findings.md` |
 | Late events | Always counted. A measured threshold marks when numbers stop being provisional | ADR-003 |
 | Scoreboard | Updated only from newly inserted events, in the same transaction | ADR-002 |
 
