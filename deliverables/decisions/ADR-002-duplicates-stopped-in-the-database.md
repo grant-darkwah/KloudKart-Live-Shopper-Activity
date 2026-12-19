@@ -44,7 +44,8 @@ be trusted (`data_findings.md`, F-03 and F-04). Both the events and the scoreboa
 ## Consequences
 
 - **What this buys:** a plain yes. Scrambled order, two kills, a repeated batch, 200 re-sent files and a
-  deleted checkpoint left every event and every scoreboard count unchanged.
+  deleted checkpoint left every event and every scoreboard count unchanged
+  (`evidence/duplicate_safety_after_queue_change.txt`).
 - **What this costs:** the key index grows with the events and is checked for every row. A few real
   repeated views in the same file and second may be skipped.
 - **What it costs the client if I am wrong:** if same-file twins are real, about 0.3% of events are

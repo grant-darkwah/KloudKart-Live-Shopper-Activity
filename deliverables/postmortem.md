@@ -3,6 +3,7 @@
 - **Date of incident:** 19 December 2026, 17:39 to 17:42 (Ghana time, UTC)
 - **Type:** our own rehearsal of Drill 1 on the live pipeline, not the instructor's drill
 - **Written by:** Grant Sarfo Darkwah, 19 December 2026
+- **Measured on:** a streaming job limited to 2 CPUs and 4 GB, on one laptop
 - **Evidence:** `evidence/drill_1_rehearsal.txt`
 
 This describes what the system allowed to happen, not who did what.
@@ -10,9 +11,9 @@ This describes what the system allowed to happen, not who did what.
 ## Summary
 
 The streaming job was killed while a batch was half written, and did not restart by itself. Nana's
-scoreboard stood still for 94 seconds and was up to date again after 97. The system sent an alert 47 seconds after the failure. The job was
-started again from the runbook and caught up. A recount of every landed file found nothing lost and nothing
-counted twice.
+scoreboard stood still for 94 seconds and was up to date again after 97. The system sent an alert 47 seconds
+after the failure. The job was started again from the runbook and caught up. A recount of every landed file
+found nothing lost and nothing counted twice.
 
 ## Timeline
 

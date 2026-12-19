@@ -1,41 +1,72 @@
-17:53:50Z cloned commit 46a6152 into an empty folder
-17:53:50Z building the image without any cache
-17:56:32Z README step 3 done: db=running mailpit=running monitor=running spark=running stream=running 
+20:50:39Z copied 87 project files into an empty folder, without .env or any data
+20:50:39Z building the image without any cache
+20:51:50Z README step 3 done: db=running mailpit=running monitor=running spark=running stream=running 
 
 HEALTHY 
-stalest rows, now or in the last minute: 10 s (limit 30 s)
+stalest rows, now or in the last minute: 27 s (limit 30 s)
 files waiting: 0
 last file arrived: 24 s ago
-rows landed 4718 = events 4658 + duplicates 38 + rejected 22, difference 0
+rows landed 1622 = events 1605 + duplicates 10 + rejected 7, difference 0
 scoreboard lines that disagree with the events: 0
-same   rows {'landed': 4718, 'events': 4658, 'duplicates': 38, 'rejected': 22}
-same   reasons {'unreadable time': 12, 'cut-off row': 10, 'exact copy': 26, 'same contents, new ID, same file': 12}
-same   scoreboard {'Groceries': {'cart': 135, 'purchase': 27, 'view': 873}, 'Phones and Accessories': {'cart': 182, 'purchase': 40, 'view': 1275}, 'Fashion': {'cart': 127, 'purchase': 19, 'view': 896}, 'Appliances': {'cart': 138, 'purchase': 40, 'view': 906}}
+same   rows {'landed': 1622, 'events': 1605, 'duplicates': 10, 'rejected': 7}
+same   reasons {'unreadable time': 1, 'cut-off row': 6, 'exact copy': 6, 'same contents, new ID, same file': 4}
+same   scoreboard {'Appliances': {'cart': 47, 'purchase': 18, 'view': 307}, 'Groceries': {'cart': 51, 'purchase': 8, 'view': 290}, 'Phones and Accessories': {'cart': 58, 'purchase': 15, 'view': 468}, 'Fashion': {'cart': 39, 'purchase': 4, 'view': 300}}
 same   scoreboard lines that disagree with events 0
 same   files not marked queryable 0
 PASSED: the database matches the answer key
-17:59:54Z re-sending the files
-same   rows {'landed': 7009, 'events': 4658, 'duplicates': 2318, 'rejected': 33}
+20:53:12Z re-sending the files
+same   rows {'landed': 2393, 'events': 1605, 'duplicates': 775, 'rejected': 13}
 PASSED: the database matches the answer key
 PASSED: 23 odd rows and 5 odd files handled as expected
 PASSED
         category        | views | carts | purchases 
 ------------------------+-------+-------+-----------
- Appliances             |   906 |   138 |        40
- Fashion                |   896 |   127 |        19
- Groceries              |   873 |   135 |        27
- Phones and Accessories |  1275 |   182 |        40
+ Appliances             |   307 |    47 |        18
+ Fashion                |   300 |    39 |         4
+ Groceries              |   290 |    51 |         8
+ Phones and Accessories |   468 |    58 |        15
 (4 rows)
 
     day     | purchases | value_ghs | purchases_without_value | is_final | added_after_final 
 ------------+-----------+-----------+-------------------------+----------+-------------------
- 2026-12-19 |       126 | 288714.25 |                       2 | f        |                 0
+ 2026-12-19 |        45 | 100972.99 |                       1 | f        |                 0
 (1 row)
 
+20:54:09Z moving stored files out of the folder while the job runs and new files land
+files moved: 30, still in the folder: 14, job restarts: 0
+HEALTHY 
+stalest rows, now or in the last minute: 11 s (limit 30 s)
+files waiting: 0
+last file arrived: 25 s ago
+rows landed 3473 = events 2672 + duplicates 784 + rejected 17, difference 0
+scoreboard lines that disagree with the events: 0
+PASSED: the database matches the answer key
  files | rows | rows_per_s | median_s | p95_s | worst_s | files_over_30_s 
 -------+------+------------+----------+-------+---------+-----------------
-    90 | 7009 |       32.8 |      5.7 |  11.2 |    23.8 |               0
+    44 | 3473 |       19.6 |      6.5 |  20.7 |    27.2 |               0
 (1 row)
 
-18:00:58Z password found in tracked files or logs: 0 times
-18:00:58Z CLEAN REBUILD PASSED
+20:55:14Z alert on a live feed
+20:55:14Z live feed started
+20:55:44Z streaming job frozen
+20:57:04Z streaming job released
+20:58:50Z live feed ended
+
+Monitor log:
+20:56:12,159Z monitor lag_s=30.8 waiting=11 BAD 
+20:56:22,161Z monitor lag_s=40.8 waiting=14 BAD 
+20:56:32,171Z monitor lag_s=50.8 waiting=17 BAD 
+20:56:32,197Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+20:56:42,187Z monitor lag_s=60.8 waiting=21 BAD 
+20:56:52,195Z monitor lag_s=70.8 waiting=24 BAD 
+20:57:02,197Z monitor lag_s=80.8 waiting=27 BAD 
+20:57:12,196Z monitor lag_s=85.0 waiting=1 BAD 
+20:58:22,314Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+
+Inbox, oldest first:
+20:56:32Z to analyst-on-call@kloudkart.example | [Kloud Kart] STALE: shopper numbers are behind
+    What is wrong: 17 files are waiting; the oldest rows are 51 seconds old. The limit is 30 seconds. What it means: the scoreboard is missing the latest activity. What it already shows is right. Who acts...
+20:58:22Z to analyst-on-call@kloudkart.example | [Kloud Kart] CLEARED: shopper numbers are fresh again
+    New shopper activity is visible within 30 seconds again. The problem lasted about 1.2 minutes. Worst delay seen: 85 seconds. Nothing to do now. Rows that were waiting have been added.
+20:58:53Z password found in tracked files or logs: 0 times
+20:59:06Z CLEAN REBUILD PASSED

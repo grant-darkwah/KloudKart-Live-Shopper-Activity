@@ -1,0 +1,20 @@
+twins with a new ID: {'same file': 150, 'different files': 123} | times with no seconds: 4
+lines apart in the same file: [(1, 2), (2, 4), (3, 3), (4, 4), (5, 3), (6, 2), (7, 5), (8, 2), (10, 1), (11, 1), (12, 2), (13, 2)]
+    events_000039 line 112 e-bcca273e62084,2026-12-19 14:09:17,s-hidden,c-hidden,9025,Groceries,purchase,1,300.94,GHS,android,Ho
+    events_000039 line 130 e-420adfe35e342,2026-12-19 14:09:17,s-hidden,c-hidden,9025,Groceries,purchase,1,300.94,GHS,android,Ho
+    events_000167 line 29 e-ed8b3021c5c8b,2026-12-19 14:15:22,s-hidden,c-hidden,9017,Fashion,PURCHASE,1,274.83,GHS,mobile_web,Tema
+    events_000167 line 127 e-6d6399815f87b,2026-12-19 14:15:22,s-hidden,c-hidden,9017,Fashion,PURCHASE,1,274.83,GHS,mobile_web,Tema
+    events_000362 line 7 e-88478902c4723,2026-12-19 14:25:22,s-hidden,c-hidden,9014,Appliances,PURCHASE,1,2435.47,GHS,android,Accra
+    events_000362 line 25 e-4ce0e5218924e,2026-12-19 14:25:22,s-hidden,c-hidden,9014,Appliances,PURCHASE,1,2435.47,GHS,android,Accra
+
+rows with all columns: 68289 | unique by ID and contents: 68039 | by ID only: 67909
+sales in all rows: 2046 | unique: 2039
+sales lost if only the ID is checked: 3
+sales lost if 'checkout' is ignored: 325
+unreadable time: 183 unique rows, 3 sales
+unusable price: 424 unique rows, 19 sales
+quantity 0 or less: 332 unique rows, 14 sales
+cut-off rows: 162 | readable as sales: 3
+price 'GHS 240.00': 101 rows, 26 products, matches real price in 0
+price '1,240.00': 85 rows, 26 products, matches real price in 0
+sales value ignoring currency: 6,605,973 | with pesewas converted: 3,988,110

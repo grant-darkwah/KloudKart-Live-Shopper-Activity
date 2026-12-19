@@ -185,9 +185,14 @@ The re-upload added 16,018 rows and changed no event or scoreboard count.
 
 ## How to reproduce
 
+The outputs behind the figures above are saved in `evidence/data_findings/`, with customer and session
+numbers hidden. A new run follows the same patterns but not the same counts, because the feed uses the clock.
+
 ```
 python3 event_generator.py --cohort cohort_1 --out samples/normal
 python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale
+cp -r samples/normal samples/replay
+python3 event_generator.py --replay samples/replay --out samples/replay
 python3 investigation/profile_feed.py samples/normal
 python3 investigation/examine_oddities.py samples/normal
 python3 investigation/test_explanations.py samples/normal

@@ -1,2 +1,0 @@
-{'time': '2026-12-19T17:24:06Z', 'rate_asked': 12000, 'rate_achieved': 12000.6, 'rows': 2160092, 'files': 26757, 'median_s': 58.1, 'p95_s': 97.1, 'worst_s': 102.1, 'within_30_s': 'no', 'files_never_stored': 4539, 'drain_s': 61.1, 'job_cpus_used': 0.63, 'database_cpus_used': 0.57, 'job_memory_mb': 24, 'rows_difference': '0', 'scoreboard_lines_wrong': '0'}
-Freshness broke at this step, so higher rates are not tried.

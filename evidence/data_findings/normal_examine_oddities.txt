@@ -1,0 +1,108 @@
+
+== reused IDs: which columns differ (30 distinct)
+      18  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'unit_price', 'city')
+      18  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'unit_price', 'device', 'city')
+      10  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'device', 'city')
+       6  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'unit_price', 'city')
+       5  ('event_time', 'session_id', 'product_id', 'category', 'event_type', 'unit_price', 'city')
+       5  ('event_time', 'session_id', 'product_id', 'category', 'event_type', 'unit_price', 'device', 'city')
+       5  ('event_time', 'session_id', 'customer_id', 'product_id', 'event_type', 'unit_price', 'device', 'city')
+       4  ()
+       3  ('event_time', 'session_id', 'customer_id', 'product_id', 'event_type', 'unit_price', 'city')
+       3  ('event_time', 'session_id', 'customer_id', 'product_id', 'category', 'event_type', 'quantity', 'unit_price', 'city')
+       3  ('event_time', 'session_id', 'product_id', 'category', 'unit_price', 'city')
+       2  ('event_time', 'session_id', 'customer_id', 'product_id', 'event_type', 'unit_price', 'device')
+
+== reused IDs: event kinds (6 distinct)
+      73  ('view', 'view')
+      14  ('view', 'cart')
+      13  ('cart', 'view')
+       3  ('cart', 'cart')
+       2  ('purchase', 'view')
+       1  ('view', 'purchase')
+versions per reused ID: {2: 106} | median seconds apart: 265.0
+exact copies per ID: {2: 216, 3: 5}
+exact copies, kinds: {'view': 182, 'cart': 33, 'purchase': 9, 'checkout': 2}
+exact copies, line distance: [(5, 11), (7, 10), (11, 10), (3, 9), (14, 8)]
+
+== same content, different event ID: 139 extra rows
+kinds: {'view': 117, 'purchase': 1, 'cart': 17}
+same file: 105 of 135
+sessions involved: 134 busiest: [('s-hidden', 2), ('s-hidden', 1), ('s-hidden', 1), ('s-hidden', 1), ('s-hidden', 1)]
+    events_000002 line  82 e-328d3a3fa8826,2026-12-19 14:07:11,s-hidden,c-hidden,9015,Fashion,view,1,332.13,GHS,android,Cape Coast
+    events_000005 line  70 e-776d64dc6084f,2026-12-19 14:07:11,s-hidden,c-hidden,9015,Fashion,view,1,332.13,GHS,android,Cape Coast
+    events_000005 line  41 e-db53cf5cd5fd8,2026-12-19 14:07:32,s-hidden,,9006,Phones and Accessories,view,1,1756.71,GHS,mobile_web,Ho
+    events_000007 line  84 e-1d6996fc902a6,2026-12-19 14:07:32,s-hidden,,9006,Phones and Accessories,view,1,1756.71,GHS,mobile_web,Ho
+    events_000007 line  71 e-f025ea35f76b4,2026-12-19 14:07:32,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,android,Accra
+    events_000011 line  96 e-78a1a4941fcb1,2026-12-19 14:07:32,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,android,Accra
+    events_000010 line  31 e-5730caab113bd,2026-12-19 14:07:43,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,mobile_web,Cape Coast
+    events_000010 line  36 e-d2a624282fcc7,2026-12-19 14:07:43,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,mobile_web,Cape Coast
+
+== sessions: 12006 | blank: 127 | busiest: [('', 127), ('s-hidden', 15), ('s-hidden', 14), ('s-hidden', 14), ('s-hidden', 13), ('s-hidden', 13), ('s-hidden', 12), ('s-hidden', 12)]
+busiest session kinds: {'view': 106, 'cart': 20, 'purchase': 1} files: 103
+    e-8bd0fedcec3be,2026-12-19 14:07:25,,c-hidden,9004,Phones and Accessories,view,1,1221.25,GHS,ios,Tamale
+    e-9fa06e00f37d1,2026-12-19 14:07:27,,,9018,Fashion,add_to_cart,1,466.18,GHS,desktop,Tema
+    e-86116839c0eb5,2026-12-19 14:07:12,,c-hidden,9022,Groceries,view,1,42.09,GHS,android,Tamale
+    e-f19a53d3ad6b6,2026-12-19T14:07:44+00:00,,c-hidden,9022,Groceries,view,1,42.09,GHS,ios,Tamale
+sessions with more than one customer: 1
+sessions part blank, part named: 1
+purchases by customer: {'named': 436, 'blank': 327}
+
+== checkout or purchase? session and product pairs: {'cart+purchase': 738, 'cart': 3197, 'purchase': 15, 'cart+checkout': 126, 'checkout': 3}
+
+== products: 26 with 4 digits; ['9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011', '9012', '9013', '9014', '9015', '9016', '9017', '9018', '9019', '9020', '9021', '9022', '9023', '9024', '9025', '9026']
+5-digit products: 94 {'51532': 1, '53809': 1, '59660': 1}
+products with more than one category: {'9004': {'phones and accessories': 1194, 'fashion': 2, 'phones & accessories': 1, 'groceries': 1}, '9001': {'phones and accessories': 1219, 'fashion': 3, 'groceries': 1, 'phones & accessories': 3}, '9023': {'groceries': 1264, 'phones & accessories': 3, 'fashion': 1, 'phones and accessories': 4}, '9007': {'phones and accessories': 1285, 'fashion': 2, 'groceries': 2, 'phones & accessories': 1}, '9013': {'appliances': 1218, 'phones & accessories': 1, 'groceries': 1, 'phones and accessories': 1}, '9017': {'fashion': 1240, 'phones and accessories': 1, 'phones & accessories': 2}, '9015': {'fashion': 1084, 'phones & accessories': 3, 'phones and accessories': 3, 'groceries': 3}, '9016': {'fashion': 1157, 'phones and accessories': 6, 'phones & accessories': 2, 'groceries': 1}, '9011': {'appliances': 1206, 'groceries': 4, 'fashion': 2, 'phones & accessories': 2, 'phones and accessories': 2}, '9010': {'appliances': 1268, 'phones & accessories': 2, 'fashion': 1, 'groceries': 3}, '9002': {'phones and accessories': 1236, 'groceries': 3, 'fashion': 2, 'phones & accessories': 2}, '9014': {'appliances': 1177, 'phones and accessories': 1, 'phones & accessories': 1, 'groceries': 1}, '9005': {'phones and accessories': 1164, 'phones & accessories': 2}, '9021': {'groceries': 1281, 'phones & accessories': 2, 'phones and accessories': 2}, '9003': {'phones and accessories': 1135, 'phones & accessories': 1}, '9009': {'appliances': 1248, 'fashion': 1, 'phones & accessories': 1, 'phones and accessories': 4}, '9008': {'phones and accessories': 1099, 'phones & accessories': 2}, '9024': {'groceries': 1192, 'phones & accessories': 2}, '9026': {'groceries': 1228, 'phones and accessories': 2, 'fashion': 1}, '9006': {'phones and accessories': 1180, 'fashion': 3}, '9018': {'fashion': 1193, 'phones & accessories': 2, 'phones and accessories': 2, 'groceries': 1}, '9022': {'groceries': 1197, 'fashion': 3, 'phones and accessories': 1, 'phones & accessories': 1}, '9019': {'fashion': 1196, 'phones and accessories': 2, 'phones & accessories': 1, 'groceries': 1}, '9025': {'groceries': 1163, 'fashion': 2, 'phones and accessories': 3}, '9012': {'appliances': 1172, 'phones and accessories': 4, 'groceries': 1}, '9020': {'fashion': 1238, 'phones and accessories': 2}}
+
+== price divided by the product's usual price (2 distinct)
+   30803  ('GHS', 1.0)
+     357  ('GHp', 100.0)
+
+== prices that are not numbers (7 distinct)
+      47  ('GHS', 'GHS 240.00')
+      41  ('GHS', '1,240.00')
+      41  ('GHS', '')
+      34  ('GHS', 'N/A')
+      34  ('GHS', 'null')
+       2  ('GHp', 'GHS 240.00')
+       1  ('GHp', 'null')
+not-a-number prices by kind: {'view': 173, 'checkout': 2, 'cart': 20, 'purchase': 5}
+
+5-digit product: 96 {'view': 80, 'cart': 14, 'purchase': 1, 'checkout': 1} files: 89
+    e-62c2896fe84ea,2026-12-19T14:07:40+00:00,s-hidden,c-hidden,51532,Appliances,View,1,6083.35,GHS,ios,Tema
+    e-bfd33aa021d33,2026-12-19 14:08:07,s-hidden,c-hidden,53809,Phones and Accessories,View,1,1033.50,GHS,android,Kumasi
+    e-e48c5b8a52514,2026-12-19 14:08:01,s-hidden,c-hidden,59660,Groceries,view,1,42.09,GHS,android,Tema
+
+blank product: 125 {'view': 105, 'cart': 17, 'purchase': 3} files: 99
+    e-f2a308ec95bbf,2026-12-19 14:07:07,s-hidden,,,Groceries,view,1,4209,GHp,mobile_web,Accra
+    e-f44de3eb83ee7,2026-12-19 14:07:21,s-hidden,c-hidden,,Phones and Accessories,cart_add,1,2458.68,GHS,ios,Accra
+    e-0b740192a00d2,2026-12-19 14:07:17,s-hidden,,,Groceries,View,-2,115.93,GHS,mobile_web,Tema
+
+quantity 0 or less: 175 {'view': 145, 'cart': 22, 'purchase': 6, 'checkout': 2} files: 142
+    e-32d02d281ffbb,2026-12-19 14:07:08,s-hidden,c-hidden,9024,Groceries,View,-1,254.35,GHS,desktop,Ho
+    e-0e3966c9dfd37,2026-12-19 14:07:39,s-hidden,,9016,Fashion,product_view,0,293.61,GHS,ios,Cape Coast
+    e-0b740192a00d2,2026-12-19 14:07:17,s-hidden,,,Groceries,View,-2,115.93,GHS,mobile_web,Tema
+
+GHp: 365 {'view': 302, 'cart': 51, 'purchase': 10, 'checkout': 2} files: 229
+    e-f2a308ec95bbf,2026-12-19 14:07:07,s-hidden,,,Groceries,view,1,4209,GHp,mobile_web,Accra
+    e-21bb7481ad3d5,2026-12-19 14:07:38,s-hidden,,9002,Phones and Accessories,PAGE_VIEW,1,17673,GHp,android,Lagos
+    e-0ef8d2538403d,2026-12-19 14:07:32,s-hidden,c-hidden,9016,Fashion,view,1,29361,GHp,android,Takoradi
+
+== files where every event is over 60 s old: 0 {}
+events over 5 min late by kind: {'view': 762, 'cart': 136, 'purchase': 23, 'checkout': 2}
+other events over 5 min late: 923 [(0, 792), (10, 9), (19, 8), (5, 8), (11, 6), (29, 6), (16, 6), (14, 5), (12, 5), (9, 5), (15, 5), (23, 5), (21, 5), (8, 5), (25, 5), (3, 4), (20, 4), (28, 4), (26, 4), (27, 4), (18, 4), (22, 4), (2, 4), (7, 4), (30, 3), (17, 3), (4, 3), (24, 2), (13, 1)] (hours)
+no readable time: {'': 19, '2026-13-45 99:99:99': 21, 'not_a_date': 19, '0000-00-00 00:00:00': 30}
+events after the file time: 0
+rows per file min/median/max: 39 79.0 127
+files over 125 rows: {'events_000167_20261219T141543.csv': 127}
+
+== cities with two parts (9 distinct)
+      13  '"Accra, Greater Accra"'
+      12  '"Tema, Greater Accra"'
+      10  '"Takoradi, Greater Accra"'
+
+== columns in header (0 = no header) against columns in row (3 distinct)
+   30284  (12, 12)
+     817  (0, 12)
+     477  (13, 13)
+event_id shapes other than e- plus 13 characters: 0

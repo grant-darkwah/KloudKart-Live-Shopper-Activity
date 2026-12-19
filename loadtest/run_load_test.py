@@ -4,8 +4,8 @@ Each step starts clean: new folder, checkpoint and database. The job is warmed u
 run in the spark container, with its 2 CPUs and 4 GB. Stop the live job first, so that it does not compete:
 
     docker compose stop stream
-    python3 loadtest/run_load_test.py spark 75 175 500 1000 2000 4000 8000
-    python3 loadtest/run_load_test.py poller 75 175 500 1000 2000 4000 8000
+    python3 loadtest/run_load_test.py spark 75 175 500 1000 2000 3000 4000 6000
+    python3 loadtest/run_load_test.py poller 75 175 500 1000 2000 4000 8000 12000
 
 Adds one line per step to loadtest/results/<design>.csv.
 """

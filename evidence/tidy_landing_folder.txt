@@ -1,0 +1,14 @@
+50 files land and are stored:
+job exit 0
+PASSED: the database matches the answer key
+40 old files moved out, 10 new files land (20 in the folder). Same checkpoint:
+job exit 0
+same   rows {'landed': 4718, 'events': 4658, 'duplicates': 38, 'rejected': 22}
+same   reasons {'unreadable time': 12, 'cut-off row': 10, 'exact copy': 26, 'same contents, new ID, same file': 12}
+same   scoreboard {'Appliances': {'cart': 138, 'purchase': 40, 'view': 906}, 'Groceries': {'cart': 135, 'purchase': 27, 'view': 873}, 'Phones and Accessories': {'cart': 182, 'purchase': 40, 'view': 1275}, 'Fashion': {'cart': 127, 'purchase': 19, 'view': 896}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+Checkpoint lost, job started again:
+job exit 0
+PASSED: the database matches the answer key

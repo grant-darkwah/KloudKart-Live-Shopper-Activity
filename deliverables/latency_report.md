@@ -25,8 +25,8 @@ It does not hold for files that land while the job is down or restarting.
   python3 event_generator.py --cohort cohort_1 --out landing
   docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v since=2026-12-19T15:59:49Z' < loadtest/latency_summary.sql
   docker compose stop stream
-  python3 loadtest/run_load_test.py spark 75 175 500 1000 2000 4000 8000
-  python3 loadtest/run_load_test.py poller 75 175 500 1000 2000 4000 8000
+  python3 loadtest/run_load_test.py spark 75 175 500 1000 2000 3000 4000 6000
+  python3 loadtest/run_load_test.py poller 75 175 500 1000 2000 4000 8000 12000
   docker compose start stream
   ```
 
@@ -76,6 +76,9 @@ every step, rows landed equalled events + duplicates + rejected, and the scorebo
 At 12,000 that covers the rows stored by then: 4,539 files were still waiting a minute after the feed
 stopped. Full figures: `loadtest/results/`.
 
+**Why Spark breaks at 6,000:** that rate lands 1,000 files about every 13 seconds, and a batch of 1,000 took 11
+to 20 seconds (`loadtest/results/spark_limit_batches.txt`). The job falls behind and cannot catch up.
+
 ### From a queue instead of the folder
 
 The same job reading a topic with three partitions, under the same limits. Time runs from the queue's own
@@ -112,4 +115,4 @@ repeated with the final code. The change is within normal variation.
 - The feed and the database share the machine with the job, so a separate server could do better or worse.
 - The two designs check at different intervals. That explains up to 5 seconds of the difference in delay.
 - The landing folder held at most 27,000 files. A normal day adds about 28,800, so old files should be moved
-  out regularly. Months of files in one folder were not tested.
+  out weekly (`runbook.md`, "Tidy the landing folder"). Months of files in one folder were not tested.

@@ -1,0 +1,188 @@
+files 400, sequence 2-401
+missing sequence numbers: [1]
+repeated sequence numbers: []
+other file names: []
+empty files: []
+files not ending in a newline: 0
+encoding: {'byte order mark': 0, 'non-ASCII bytes': 0, 'replacement needed': 0}
+
+lines 32048 = headers 391 + blank 0 + full 31578 + short 79
+files without a header: 9
+header lines not on line 1: 0
+
+== header shapes (2 distinct)
+     385  'event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city'
+       6  'event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city,ab_variant'
+short rows on the last line of a file: 0
+   line 60 e-d401764b4ad9f,2026-12-19 14:07:46,s-hidden,,9026,Groceries,view,1,193.45
+   line 11 e-0c944ad320f1c,2026-12-19 14:07:47,s-hidden,,55670,Fashion,view,1,466.18
+   line 25 e-5c859ec108b39,2026-12-19 14:07:43,s-hidden,,9008,Phones and Accessories,product_view,1,2702.68,GHS,android
+   line 53 e-efd51e02c343c,2026-12-19T14:07:43+00:00,s-hidden,,9020,Fashion,view
+   line 59 e-ac48e96eea087,2026-12-19 14:08:01,s-hidden,,9016
+
+== columns per full row (2 distinct)
+   31101  12
+     477  13
+
+== 13th column (3 distinct)
+     167  'A'
+     158  ''
+     152  'B'
+
+== category (9 distinct)
+    9562  'Phones and Accessories'
+    7365  'Groceries'
+    7340  'Appliances'
+    7154  'Fashion'
+      37  'phones & accessories'
+      33  'Phones and accessories'
+      32  'fashion'
+      29  'Groceries '
+      26  'PHONES AND ACCESSORIES'
+
+== event_type (11 distinct)
+   13135  'view'
+    4502  'product_view'
+    4480  'View'
+    4452  'PAGE_VIEW'
+    2430  'add_to_cart'
+     880  'cart_add'
+     805  'AddToCart'
+     468  'purchase'
+     154  'PURCHASE'
+     141  'Purchase'
+     131  'checkout'
+
+== quantity (7 distinct)
+   30091  '1'
+     844  '2'
+     363  '3'
+     105  '5'
+      63  '-1'
+      61  '-2'
+      51  '0'
+
+== currency (2 distinct)
+   31213  'GHS'
+     365  'GHp'
+
+== device (4 distinct)
+   15945  'android'
+    5260  'desktop'
+    5225  'mobile_web'
+    5148  'ios'
+
+== city (18 distinct)
+    6271  'Accra'
+    3283  'Cape Coast'
+    3212  'Ho'
+    3198  'Lagos'
+    3179  'Tema'
+    3177  'Kumasi'
+    3079  'Sunyani'
+    3065  'Takoradi'
+    3042  'Tamale'
+      13  'Accra, Greater Accra'
+      12  'Tema, Greater Accra'
+      10  'Takoradi, Greater Accra'
+       8  'Lagos, Greater Accra'
+       7  'Ho, Greater Accra'
+       7  'Cape Coast, Greater Accra'
+       5  'Sunyani, Greater Accra'
+       5  'Kumasi, Greater Accra'
+       5  'Tamale, Greater Accra'
+
+== event_id formats (6835 distinct)
+      73  'a-9999999999999'
+      53  'a-999999a999999'
+      50  'a-9999999999a99'
+      48  'a-99999a9999999'
+      46  'a-999a999999999'
+      43  'a-99a9999999999'
+      42  'a-999999999999a'
+      42  'a-9999a99999999'
+      41  'a-999999999a999'
+      38  'a-9999999a99999'
+      38  'a-99a999a999999'
+      38  'a-9a999a9999999'
+      36  'a-9a99999999999'
+      36  'a-999999a9a9999'
+      35  'a-99999999999a9'
+
+== event_time formats (6 distinct)
+   25211  '9999-99-99 99:99:99'
+    4086  '9999-99-99a99:99:99+99:99'
+    1725  '9999999999999'
+     518  '99/99/9999 99:99'
+      19  ''
+      19  'aaa_a_aaaa'
+
+== session_id formats (1003 distinct)
+     264  'a-9999999999'
+     198  'a-999999999a'
+     195  'a-9999999a99'
+     182  'a-99a9999999'
+     181  'a-999a999999'
+     174  'a-99999a9999'
+     155  'a-a999999999'
+     150  'a-999999aa99'
+     149  'a-9a99999999'
+     148  'a-99999999a9'
+     148  'a-999999a999'
+     140  'a-9999a99999'
+     137  'a-99999aa999'
+     133  'a-999999a99a'
+     132  'a-9a9999a999'
+
+== customer_id formats (2 distinct)
+   18224  'a-999999'
+   13354  ''
+
+== product_id formats (3 distinct)
+   31357  '9999'
+     125  ''
+      96  '99999'
+
+== unit_price formats (11 distinct)
+   15488  '999.99'
+   14344  '9999.99'
+    1184  '99.99'
+     186  '99999'
+     155  '999999'
+      49  'aaa 999.99'
+      41  '9,999.99'
+      41  ''
+      35  'aaaa'
+      34  'a/a'
+      21  '9999'
+
+values with spaces around them: {'category': 29}
+
+== event IDs: 31246 distinct in 31578 full rows
+extra copies: {('different', 'several files'): 102, ('identical', 'same file'): 226, ('different', 'same file'): 4}
+e-c1bccf068e843 
+    events_000002_20261219T140727.csv  e-c1bccf068e843,2026-12-19 14:07:15,s-hidden,c-hidden,9023,Groceries,PAGE_VIEW,1,283.55,GHS,android,Ho 
+    events_000093_20261219T141201.csv  e-c1bccf068e843,1797689501504,s-hidden,,9020,Fashion,add_to_cart,1,171.18,GHS,android,Kumasi
+e-f3b1603d29b9a 
+    events_000002_20261219T140727.csv  e-f3b1603d29b9a,2026-12-19 14:07:21,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,desktop,Accra 
+    events_000014_20261219T140803.csv  e-f3b1603d29b9a,19/12/2026 14:07,s-hidden,,9003,Phones and Accessories,view,1,680.72,GHS,desktop,Accra
+e-d2a624282fcc7 
+    events_000002_20261219T140727.csv  e-d2a624282fcc7,2026-12-19 14:07:11,s-hidden,,9001,Phones and Accessories,view,1,2458.68,GHS,mobile_web,Kumasi 
+    events_000010_20261219T140751.csv  e-d2a624282fcc7,2026-12-19 14:07:43,s-hidden,,9007,Phones and Accessories,view,1,1033.50,GHS,mobile_web,Cape Coast
+e-e24c5e3024686 
+    events_000003_20261219T140730.csv  e-e24c5e3024686,2026-12-19 14:07:22,s-hidden,,9026,Groceries,product_view,1,193.45,GHS,android,Accra 
+    events_000134_20261219T141404.csv  e-e24c5e3024686,2026-12-19 14:13:50,s-hidden,c-hidden,9009,Appliances,view,1,2245.47,GHS,android,Sunyani
+e-31b3c2c3aff53 
+    events_000005_20261219T140736.csv  e-31b3c2c3aff53,2026-12-19 14:07:34,s-hidden,c-hidden,9009,Appliances,view,1,2245.47,GHS,ios,Takoradi 
+    events_000014_20261219T140803.csv  e-31b3c2c3aff53,2026-12-19T14:07:56+00:00,s-hidden,c-hidden,9023,Groceries,view,1,283.55,GHS,android,Accra
+e-eec9a5ac151de 
+    events_000006_20261219T140739.csv  e-eec9a5ac151de,2026-12-19 14:07:29,s-hidden,c-hidden,9008,Phones and Accessories,View,1,2702.68,GHS,desktop,Accra 
+    events_000014_20261219T140803.csv  e-eec9a5ac151de,2026-12-19 14:07:42,s-hidden,c-hidden,9017,Fashion,View,1,274.83,GHS,mobile_web,Takoradi
+rows identical except for event_id: 365
+
+== seconds from event to file name time, by time format
+9999-99-99 99:99:99                n= 25160 min/p1/p50/p90/p99/p99.9/max [0, 0, 13, 24, 1200, 82800, 108000]
+9999999999999                      n=  1725 min/p1/p50/p90/p99/p99.9/max [-1, -1, 13, 23, 1379, 79199, 104399]
+9999-99-99a99:99:99+99:99          n=  4086 min/p1/p50/p90/p99/p99.9/max [0, 0, 13, 24, 1200, 57600, 104400]
+99/99/9999 99:99                   n=   518 min/p1/p50/p90/p99/p99.9/max [2, 6, 43, 70, 352, 1212, 1253]
+later than (s): {-3600: 31489, -60: 31489, 0: 30335, 60: 1213, 300: 923, 600: 710, 1800: 131, 3600: 131, 7200: 127, 14400: 120, 86400: 26}

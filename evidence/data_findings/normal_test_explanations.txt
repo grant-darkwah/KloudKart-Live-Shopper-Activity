@@ -1,0 +1,37 @@
+
+== same session, product and action, different ID: all pairs by seconds apart
+0 s: 275 pairs, 58% with the same spelling and quantity
+1 s: 308 pairs, 30% with the same spelling and quantity
+2 s: 318 pairs, 31% with the same spelling and quantity
+3 s: 356 pairs, 32% with the same spelling and quantity
+4 s: 330 pairs, 33% with the same spelling and quantity
+5 s: 331 pairs, 37% with the same spelling and quantity
+
+== 4-digit products that have two cleanly spelled categories: 0
+
+== odd category spellings against the product's usual category (10 distinct)
+      25  ('phones & accessories', 'WRONG for product')
+      24  ('Phones and accessories', 'WRONG for product')
+      23  ('fashion', 'WRONG for product')
+      23  ('Groceries ', 'WRONG for product')
+      16  ('PHONES AND ACCESSORIES', 'WRONG for product')
+      12  ('phones & accessories', 'right for product')
+      10  ('PHONES AND ACCESSORIES', 'right for product')
+       9  ('Phones and accessories', 'right for product')
+       8  ('fashion', 'right for product')
+       6  ('Groceries ', 'right for product')
+
+== reused IDs whose 12 standard columns match
+    events_000166_20261219T141540.csv line 15 ',c-hidden,9024,Groceries,view,1,254.35,GHS,mobile_web,Accra,'
+    events_000166_20261219T141540.csv line 32 'c-hidden,9024,Groceries,view,1,254.35,GHS,mobile_web,Accra,A'
+    events_000166_20261219T141540.csv line 20 '8c50cfd2,,9009,Appliances,view,1,2245.47,GHS,desktop,Tamale,'
+    events_000166_20261219T141540.csv line 28 'c50cfd2,,9009,Appliances,view,1,2245.47,GHS,desktop,Tamale,B'
+    events_000166_20261219T141540.csv line 30 ',c-hidden,9024,Groceries,view,1,254.35,GHS,android,Takoradi,'
+    events_000166_20261219T141540.csv line 42 'c-hidden,9024,Groceries,view,1,254.35,GHS,android,Takoradi,A'
+    events_000353_20261219T142503.csv line 49 '9cd1,c-hidden,9017,Fashion,view,1,274.83,GHS,android,Accra,A'
+    events_000353_20261219T142503.csv line 71 'c9cd1,c-hidden,9017,Fashion,view,1,274.83,GHS,android,Accra,'
+
+== lateness buckets: {'<= 1 min': 30276, '<= 20 min': 216, '<= 5 min': 135, '<= 25 min': 156, '<= 10 min': 213, '<= 1440 min': 52, '<= 15 min': 207, '<= 720 min': 49, '<= 1860 min': 26, '<= 2 min': 155, '<= 120 min': 4} | latest (hours): 30.0
+
+== files landing after a higher number: 0 []
+landing time minus file name time, seconds: min 0.0 max 1.0

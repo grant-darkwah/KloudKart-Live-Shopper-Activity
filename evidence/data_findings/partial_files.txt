@@ -1,0 +1,3 @@
+57315 looks in 50 s; 29 new names; 1 changed size after appearing
+sizes seen: {'.events_000026_20261219T140840.csv.partial': [0, 10200]}
+unusual names: ['.events_000018_20261219T140816.csv.partial', '.events_000019_20261219T140819.csv.partial', '.events_000021_20261219T140825.csv.partial', '.events_000022_20261219T140828.csv.partial', '.events_000024_20261219T140834.csv.partial']

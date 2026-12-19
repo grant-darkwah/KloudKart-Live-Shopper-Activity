@@ -1,0 +1,29 @@
+
+== same session, product and action, different ID: all pairs by seconds apart
+0 s: 841 pairs, 45% with the same spelling and quantity
+1 s: 1270 pairs, 33% with the same spelling and quantity
+2 s: 1296 pairs, 32% with the same spelling and quantity
+3 s: 1267 pairs, 35% with the same spelling and quantity
+4 s: 1306 pairs, 32% with the same spelling and quantity
+5 s: 1255 pairs, 33% with the same spelling and quantity
+
+== 4-digit products that have two cleanly spelled categories: 0
+
+== odd category spellings against the product's usual category (10 distinct)
+      60  ('Phones and accessories', 'WRONG for product')
+      57  ('fashion', 'WRONG for product')
+      49  ('Groceries ', 'WRONG for product')
+      48  ('phones & accessories', 'WRONG for product')
+      37  ('PHONES AND ACCESSORIES', 'WRONG for product')
+      31  ('Phones and accessories', 'right for product')
+      21  ('Groceries ', 'right for product')
+      21  ('PHONES AND ACCESSORIES', 'right for product')
+      17  ('phones & accessories', 'right for product')
+      16  ('fashion', 'right for product')
+
+== reused IDs whose 12 standard columns match
+
+== lateness buckets: {'<= 1 min': 65541, '<= 5 min': 267, '<= 10 min': 481, '<= 20 min': 482, '<= 720 min': 91, '<= 25 min': 356, '<= 1440 min': 111, '<= 15 min': 450, '<= 2 min': 274, '<= 1860 min': 44, '<= 120 min': 8} | latest (hours): 30.0
+
+== files landing after a higher number: 0 []
+landing time minus file name time, seconds: min 0.0 max 1.0

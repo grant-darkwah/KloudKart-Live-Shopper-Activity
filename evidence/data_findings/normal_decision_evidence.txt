@@ -1,0 +1,16 @@
+twins with a new ID: {'different files': 30, 'same file': 109} | times with no seconds: 1
+lines apart in the same file: [(1, 5), (2, 2), (3, 2), (4, 3), (5, 1), (6, 3), (7, 1), (8, 3), (9, 1), (10, 2), (11, 4), (12, 1)]
+    events_000046 line 29 e-0e51fc503585f,2026-12-19 14:09:22,s-hidden,,9008,Phones and Accessories,purchase,1,2702.68,GHS,android,Accra
+    events_000046 line 44 e-a86171160dac1,2026-12-19 14:09:22,s-hidden,,9008,Phones and Accessories,purchase,1,2702.68,GHS,android,Accra
+
+rows with all columns: 31578 | unique by ID and contents: 31348 | by ID only: 31246
+sales in all rows: 894 | unique: 883
+sales lost if only the ID is checked: 1
+sales lost if 'checkout' is ignored: 129
+unreadable time: 89 unique rows, 2 sales
+unusable price: 198 unique rows, 7 sales
+quantity 0 or less: 172 unique rows, 6 sales
+cut-off rows: 79 | readable as sales: 0
+price 'GHS 240.00': 48 rows, 22 products, matches real price in 0
+price '1,240.00': 41 rows, 19 products, matches real price in 0
+sales value ignoring currency: 5,130,785 | with pesewas converted: 1,901,757

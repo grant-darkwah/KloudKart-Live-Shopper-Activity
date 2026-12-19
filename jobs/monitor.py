@@ -53,7 +53,9 @@ def read_state(landing, since):
             queryable = connection.execute(
                 "SELECT batch_file, extract(epoch FROM queryable_at)::float8,"
                 " extract(epoch FROM queryable_at - landed_at)::float8"
-                " FROM landed_files WHERE queryable_at IS NOT NULL"
+                # Only files still in the folder, so that a check stays quick when years of files are stored.
+                " FROM landed_files WHERE batch_file = ANY(%s) AND queryable_at IS NOT NULL",
+                (list(landed),),
             ).fetchall()
     except psycopg.Error as error:
         return State(float("inf"), 0, newest, f"the database cannot be read ({type(error).__name__})")

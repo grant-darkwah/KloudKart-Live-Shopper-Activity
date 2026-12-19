@@ -124,7 +124,7 @@ the 30-second target.
 | Topic | Decision | Final in |
 |---|---|---|
 | Where duplicates are remembered | PostgreSQL, permanently. Spark's memory forgets old events and can drop very late purchases | ADR-002 |
-| What makes an event unique | Its ID **plus** its 12 original columns. The feed reuses IDs for different events | ADR-002 |
+| What makes an event unique | Its ID **and** its contents: all 12 original columns together. The feed reuses IDs for different events | ADR-002 |
 | Same contents, new ID | Duplicate if in the same file; otherwise a separate event | ADR-002 |
 | `checkout` | Counts as a purchase; Nana to confirm | `deliverables/data_findings.md` |
 | Unreadable time, cut-off row, unknown event type | Set aside with a reason | `deliverables/data_findings.md` |

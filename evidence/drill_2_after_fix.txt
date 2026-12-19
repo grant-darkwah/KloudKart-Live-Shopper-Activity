@@ -1,0 +1,62 @@
+18:06:56Z live feed started
+18:07:26Z === Ship the change ===
+18:07:28Z job stopped. Last batch: 18:07:20,453Z writer batch=46 files=3 rows=223 new_events=219 slowest_file_s=8.6 write_s=0.0
+----------------+-------+-------+-----------
+ old scoreboard | 11044 |  1642 |       373
+ new scoreboard | 11044 |  1642 |       373
+ stored events  | 11044 |  1642 |       373
+(3 rows)
+
+18:07:30Z scoreboard rebuilt. Files landed but not stored: files waiting: 4
+18:08:06Z job started on checkpoint stream_events_by_city:
+18:07:49,590Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events_by_city
+18:08:05,398Z writer batch=0 files=10 rows=843 new_events=833 slowest_file_s=44.5 write_s=0.3
+18:09:05Z status:
+HEALTHY 
+stalest rows, now or in the last minute: 16 s (limit 30 s)
+files waiting: 2
+last file arrived: 1 s ago
+rows landed 18297 = events 15775 + duplicates 2431 + rejected 91, difference 0
+scoreboard lines that disagree with the events: 0
+18:09:26Z purchases by city, from the new scoreboard:
+    city    | views | carts | purchases 
+------------+-------+-------+-----------
+ Accra      |  2574 |   376 |        99
+ Cape Coast |  1507 |   237 |        58
+ Ho         |  1468 |   189 |        45
+ Kumasi     |  1346 |   197 |        29
+ Lagos      |  1393 |   219 |        42
+ Sunyani    |  1281 |   193 |        31
+ Takoradi   |  1411 |   214 |        45
+ Tamale     |  1270 |   187 |        44
+ Tema       |  1454 |   221 |        67
+(9 rows)
+
+18:09:27Z === Undo it, as the runbook describes ===
+18:09:29Z job stopped. Last batch: 18:09:20,692Z writer batch=9 files=3 rows=255 new_events=252 slowest_file_s=8.7 write_s=0.0
+----------------+-------+-------+-----------
+ old scoreboard | 13704 |  2033 |       460
+ new scoreboard | 13704 |  2033 |       460
+ stored events  | 13704 |  2033 |       460
+(3 rows)
+
+18:09:30Z scoreboard rebuilt. Files landed but not stored: files waiting: 4
+18:10:03Z job started on checkpoint stream_events:
+18:09:49,977Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+18:10:02,803Z writer batch=47 files=10 rows=794 new_events=785 slowest_file_s=41.8 write_s=0.1
+18:11:06Z status:
+HEALTHY 
+stalest rows, now or in the last minute: 11 s (limit 30 s)
+files waiting: 0
+last file arrived: 14 s ago
+rows landed 21254 = events 18686 + duplicates 2457 + rejected 111, difference 0
+scoreboard lines that disagree with the events: 0
+18:11:08Z live feed ended
+18:11:28Z recount from the landing folder:
+same   rows {'landed': 21254, 'events': 18686, 'duplicates': 2457, 'rejected': 111}
+same   reasons {'unreadable time': 61, 'cut-off row': 50, 'same contents, new ID, same file': 59, 'exact copy': 2398}
+same   scoreboard {'Groceries': {'cart': 551, 'purchase': 101, 'view': 3574}, 'Phones and Accessories': {'cart': 740, 'purchase': 173, 'view': 5025}, 'Fashion': {'cart': 513, 'purchase': 87, 'view': 3565}, 'Appliances': {'cart': 553, 'purchase': 167, 'view': 3637}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+18:11:29Z checkpoints kept: stream_events stream_events_by_city test_odd 

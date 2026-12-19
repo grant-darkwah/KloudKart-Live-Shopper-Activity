@@ -1,0 +1,188 @@
+files 399, sequence 2-400
+missing sequence numbers: [1]
+repeated sequence numbers: []
+other file names: []
+empty files: []
+files not ending in a newline: 0
+encoding: {'byte order mark': 0, 'non-ASCII bytes': 0, 'replacement needed': 0}
+
+lines 68842 = headers 391 + blank 0 + full 68289 + short 162
+files without a header: 8
+header lines not on line 1: 0
+
+== header shapes (2 distinct)
+     383  'event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city'
+       8  'event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city,ab_variant'
+short rows on the last line of a file: 3
+   line 144 e-25b247f0f7678,2026-12-19 14:07:14,s-hidden,
+   line 165 e-4ba476a45826f,2026-12-19 14:07:28,s-hidden,
+   line 85 e-287b8a92598ad,2026-12-19 14:07:15,s-hidden,,9017,Fashion,PAGE_VIEW,1
+   line 86 e-2e92595151506,2026-12-19 14:07:32,s-hidden,c-hidden,9026,Groceries,AddToCart,3,193.45,GHS,desktop
+   line 18 e-27f64ef1ddb99,2026-12-19 14:07:50,s-hidden,,9008,Phones and Accessories
+
+== columns per full row (2 distinct)
+   66845  12
+    1444  13
+
+== 13th column (3 distinct)
+     495  ''
+     494  'B'
+     455  'A'
+
+== category (9 distinct)
+   20958  'Phones and Accessories'
+   15821  'Fashion'
+   15631  'Appliances'
+   15521  'Groceries'
+      91  'Phones and accessories'
+      73  'fashion'
+      71  'Groceries '
+      65  'phones & accessories'
+      58  'PHONES AND ACCESSORIES'
+
+== event_type (11 distinct)
+   28818  'view'
+    9632  'product_view'
+    9500  'View'
+    9322  'PAGE_VIEW'
+    5417  'add_to_cart'
+    1794  'cart_add'
+    1760  'AddToCart'
+    1028  'purchase'
+     353  'Purchase'
+     339  'PURCHASE'
+     326  'checkout'
+
+== quantity (7 distinct)
+   65145  '1'
+    1796  '2'
+     806  '3'
+     210  '5'
+     123  '-2'
+     105  '-1'
+     104  '0'
+
+== currency (2 distinct)
+   67548  'GHS'
+     741  'GHp'
+
+== device (4 distinct)
+   34297  'android'
+   11404  'ios'
+   11382  'mobile_web'
+   11206  'desktop'
+
+== city (18 distinct)
+   13881  'Accra'
+    6961  'Takoradi'
+    6909  'Sunyani'
+    6877  'Kumasi'
+    6854  'Ho'
+    6792  'Lagos'
+    6705  'Tema'
+    6650  'Cape Coast'
+    6526  'Tamale'
+      28  'Accra, Greater Accra'
+      19  'Lagos, Greater Accra'
+      16  'Takoradi, Greater Accra'
+      14  'Cape Coast, Greater Accra'
+      14  'Tamale, Greater Accra'
+      11  'Kumasi, Greater Accra'
+      11  'Ho, Greater Accra'
+      11  'Sunyani, Greater Accra'
+      10  'Tema, Greater Accra'
+
+== event_id formats (7750 distinct)
+     168  'a-9999999999999'
+     102  'a-99999999a9999'
+     101  'a-999999999a999'
+     100  'a-9999999999a99'
+      92  'a-999a999999999'
+      92  'a-999999a999999'
+      92  'a-99999a9999999'
+      91  'a-9999a99999999'
+      91  'a-99a9999999999'
+      84  'a-9a99999999999'
+      81  'a-999999999999a'
+      80  'a-a999999999999'
+      75  'a-9999999a99999'
+      75  'a-99999999999a9'
+      70  'a-999a9a9999999'
+
+== event_time formats (6 distinct)
+   54690  '9999-99-99 99:99:99'
+    8734  '9999-99-99a99:99:99+99:99'
+    3731  '9999999999999'
+    1037  '99/99/9999 99:99'
+      51  'aaa_a_aaaa'
+      46  ''
+
+== session_id formats (1023 distinct)
+     671  'a-9999999999'
+     414  'a-9999999a99'
+     414  'a-99999a9999'
+     413  'a-999999a999'
+     395  'a-9a99999999'
+     394  'a-99a9999999'
+     393  'a-9999a99999'
+     370  'a-99999999a9'
+     363  'a-999999999a'
+     353  'a-a999999999'
+     345  'a-999a999999'
+     308  'a-999aa99999'
+     291  'a-9999aa9999'
+     284  'a-a9999a9999'
+     269  'a-99999a999a'
+
+== customer_id formats (2 distinct)
+   39807  'a-999999'
+   28482  ''
+
+== product_id formats (3 distinct)
+   67790  '9999'
+     291  ''
+     208  '99999'
+
+== unit_price formats (11 distinct)
+   33461  '999.99'
+   31064  '9999.99'
+    2601  '99.99'
+     387  '99999'
+     324  '999999'
+     104  'aaa 999.99'
+      87  '9,999.99'
+      87  'a/a'
+      76  'aaaa'
+      73  ''
+      25  '9999'
+
+values with spaces around them: {'category': 71}
+
+== event IDs: 67909 distinct in 68289 full rows
+extra copies: {('different', 'several files'): 130, ('identical', 'same file'): 250}
+e-6fe53aa25d674 
+    events_000002_20261219T140728.csv  e-6fe53aa25d674,2026-12-19T14:07:14+00:00,s-hidden,,9004,Phones and Accessories,product_view,1,1221.25,GHS,android,Accra 
+    events_000057_20261219T141013.csv  e-6fe53aa25d674,2026-12-19 14:10:04,s-hidden,c-hidden,9007,Phones and Accessories,PAGE_VIEW,1,1033.50,GHS,mobile_web,Kumasi
+e-46aa2e3406cad 
+    events_000003_20261219T140731.csv  e-46aa2e3406cad,2026-12-19 14:07:25,s-hidden,c-hidden,9008,Phones and Accessories,view,1,2702.68,GHS,android,Accra 
+    events_000030_20261219T140852.csv  e-46aa2e3406cad,2026-12-19 14:08:38,s-hidden,,9007,Phones and Accessories,PAGE_VIEW,1,1033.50,GHS,ios,Sunyani
+e-1bbddc3cde9d6 
+    events_000003_20261219T140731.csv  e-1bbddc3cde9d6,2026-12-19 14:07:07,s-hidden,,9014,Appliances,PAGE_VIEW,1,2435.47,GHS,desktop,Accra 
+    events_000210_20261219T141754.csv  e-1bbddc3cde9d6,2026-12-19 14:17:48,s-hidden,c-hidden,9024,Groceries,product_view,1,254.35,GHS,desktop,Tamale
+e-eec9a5ac151de 
+    events_000004_20261219T140734.csv  e-eec9a5ac151de,2026-12-19 14:07:24,s-hidden,c-hidden,9008,Phones and Accessories,View,1,2702.68,GHS,desktop,Accra 
+    events_000026_20261219T140840.csv  e-eec9a5ac151de,2026-12-19 14:08:19,s-hidden,c-hidden,9022,Groceries,view,1,42.09,GHS,mobile_web,Kumasi
+e-b7d85abb99b7d 
+    events_000004_20261219T140734.csv  e-b7d85abb99b7d,2026-12-19 14:07:20,s-hidden,c-hidden,9013,Appliances,add_to_cart,2,6083.35,GHS,mobile_web,Takoradi 
+    events_000007_20261219T140743.csv  e-b7d85abb99b7d,2026-12-19 14:07:43,s-hidden,c-hidden,9015,Fashion,add_to_cart,2,332.13,GHS,ios,Lagos
+e-fdd798d8663b8 
+    events_000005_20261219T140737.csv  e-fdd798d8663b8,2026-12-19 14:07:31,s-hidden,c-hidden,9024,Groceries,view,1,254.35,GHS,android,Takoradi 
+    events_000322_20261219T142332.csv  e-fdd798d8663b8,2026-12-19 14:23:11,s-hidden,,9022,Groceries,product_view,1,42.09,GHS,mobile_web,Takoradi
+rows identical except for event_id: 515
+
+== seconds from event to file name time, by time format
+9999-99-99 99:99:99                n= 54603 min/p1/p50/p90/p99/p99.9/max [0, 0, 13, 24, 1140, 79200, 108000]
+9999-99-99a99:99:99+99:99          n=  8734 min/p1/p50/p90/p99/p99.9/max [0, 0, 13, 24, 1200, 75600, 108000]
+9999999999999                      n=  3731 min/p1/p50/p90/p99/p99.9/max [-1, -1, 12, 23, 1140, 71999, 108000]
+99/99/9999 99:99                   n=  1037 min/p1/p50/p90/p99/p99.9/max [0, 4, 42, 70, 1428, 82800, 93658]
+later than (s): {-3600: 68105, -60: 68105, 0: 65622, 60: 2564, 300: 2023, 600: 1542, 1800: 254, 3600: 254, 7200: 246, 14400: 227, 86400: 44}

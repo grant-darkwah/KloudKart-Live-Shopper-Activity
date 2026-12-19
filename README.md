@@ -16,9 +16,10 @@ views, carts and purchases per category. Nothing is counted twice, even when fil
 
 ## Start it
 
-You need Docker with Compose 2.24 or later, and Python 3.10 or later.
+You need Docker with Compose 2.24.4 or later, Python 3.10 or later, and about 8 GB of free memory
+for the containers. The scripts use only Python's standard library, except the queue test.
 
-1. Create your settings: `cp .env.example .env`
+1. Create your settings: `cp .env.example .env && chmod 600 .env`
 2. In `.env`, set `POSTGRES_PASSWORD` and `PGPASSWORD` to the same new password, letters and numbers only. If
    port 5432 is taken, change `POSTGRES_PORT`.
 3. Start everything: `docker compose up -d --build`
@@ -68,6 +69,26 @@ docker compose --profile kafka up -d --wait redpanda
 
 `tests/prove_duplicate_safety.py` and the load test in `loadtest/` need sample files first:
 `python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale`.
+
+## What the evidence shows
+
+Our own runs, all on 19 December 2026. None of them is the instructor's drill.
+
+| File in `evidence/` | Shows |
+|---|---|
+| `data_findings/` | The output behind every count in the findings, with customer numbers hidden |
+| `duplicate_safety.txt` | Kills, a repeated batch, re-sent files and a lost checkpoint change no count |
+| `duplicate_safety_after_queue_change.txt` | The same, with the final code |
+| `queue_safety.txt` | The same on a queue, and the old rule failing there |
+| `live_crash_recovery.txt`, `live_kill_and_replay.txt` | The live job killed, recovering by itself |
+| `database_outage.txt` | The database stopped for 45 seconds |
+| `freshness_alert.txt` | The alert firing and clearing |
+| `cart_warning.txt` | The cart warning, and its silence in ordinary traffic |
+| `latency_20_minute_runs.txt` | The 30-second target, in normal and flash-sale traffic |
+| `drill_1_rehearsal.txt` | Killed mid-batch, recovered from the runbook |
+| `drill_2_rehearsal.txt`, `drill_2_after_fix.txt` | The scoreboard changed and changed back. The first exposed an error in the status command; the second is after the repair |
+| `tidy_landing_folder.txt` | Old files moved out while the job keeps its place |
+| `clean_rebuild.txt` | The whole project built and tested from an empty folder |
 
 ## How it works
 

@@ -45,5 +45,6 @@ holds a database lock, so a second copy of the job cannot write.
 
 ## What this survives
 
-- **Tripling:** yes. The target held at 4,000 rows per second, against 175 for a tripled flash sale.
+- **Tripling:** yes. The target held at 4,000 rows per second on 2 CPUs and 4 GB, against 175 for a
+  tripled flash sale.
 - **A swap to a queue:** yes. The writer does not know where rows came from.
