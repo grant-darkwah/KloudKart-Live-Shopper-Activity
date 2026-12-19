@@ -1,2 +1,4 @@
 # Tools for checking our code on this machine. The pipeline itself needs only Docker.
 ruff==0.17.8
+# Only for the queue: the event generator and tests/prove_queue_safety.py use it.
+kafka-python==3.0.11

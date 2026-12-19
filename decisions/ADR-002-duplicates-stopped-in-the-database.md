@@ -56,6 +56,6 @@ be trusted (`data_findings.md`, F-03 and F-04). Both the events and the scoreboa
 
 - **Tripling:** yes. The work per row grows slowly with the size of the table.
 - **A swap to a queue:** yes for the key and the scoreboard. Progress becomes partition and offset, which
-  the same table holds. The same-file rule would need care, because one file's rows could be split over
-  two batches.
+  the same table holds. The same-file rule had to be rewritten, because a queue can split one file's rows
+  over two batches. It now also looks at rows already stored from the same file (ADR-005).
 - **A change to the scoreboard:** it can be rebuilt from `events` at any time.

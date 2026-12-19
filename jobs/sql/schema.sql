@@ -77,6 +77,15 @@ CREATE TABLE IF NOT EXISTS rejected_rows (
     PRIMARY KEY (source, position)
 );
 
+-- For the same-file rule when a file's rows arrive in several batches, as they can from a queue. The columns
+-- were added later, so they are blank in older rows. Those came from files, which are never split.
+ALTER TABLE events ADD COLUMN IF NOT EXISTS contents_key uuid;
+ALTER TABLE duplicate_rows ADD COLUMN IF NOT EXISTS contents_key uuid;
+CREATE INDEX IF NOT EXISTS events_by_file ON events (batch_file);
+CREATE INDEX IF NOT EXISTS duplicate_rows_by_file ON duplicate_rows (batch_file);
+CREATE INDEX IF NOT EXISTS duplicate_rows_resent ON duplicate_rows (event_key)
+WHERE reason = 'same contents, new ID, same file';
+
 -- How far each source has been read. Reading a file again, after a crash or a lost checkpoint, is
 -- recognised here and changes nothing.
 CREATE TABLE IF NOT EXISTS source_progress (

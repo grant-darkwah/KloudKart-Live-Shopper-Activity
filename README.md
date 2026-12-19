@@ -8,7 +8,7 @@ views, carts and purchases per category. Nothing is counted twice, even when fil
 | `client_memo.md` | The answer for Nana, on one page |
 | `data_findings.md` | What is wrong with the feed, and every row accounted for |
 | `latency_report.md` | Whether 30 seconds held, and the load test |
-| `decisions/` | Four decision records, including "Is Spark justified at this volume?" |
+| `decisions/` | Five decision records, including "Is Spark justified at this volume?" |
 | `runbook.md` | How to run, check and repair the system |
 | `postmortem.md` | What happened when the job was killed mid-batch |
 | `improvement.md` | The warning when carts fill but few people buy |
@@ -57,6 +57,14 @@ SELECT * FROM daily_purchases;
 | `bash tests/demonstrate_alert.sh` | The alert firing and clearing on a live feed |
 | `bash tests/rehearse_drill_1.sh` | Recovery after a kill in the middle of a batch |
 | `bash tests/rehearse_drill_2.sh` | Changing the scoreboard, and undoing it |
+
+To try the job on a queue instead of the folder (decision record 5):
+
+```
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+docker compose --profile kafka up -d --wait redpanda
+.venv/bin/python tests/prove_queue_safety.py
+```
 
 `tests/prove_duplicate_safety.py` and the load test in `loadtest/` need sample files first:
 `python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale`.

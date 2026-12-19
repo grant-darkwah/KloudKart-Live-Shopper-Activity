@@ -1,0 +1,17 @@
+18:30:50Z 399 flash-sale files, arriving in scrambled order
+18:32:54Z killed with kill -9 during: 23863: COPY staged_rows (source, position, batch_file, landed_at, is_data, re
+18:32:55Z     files recorded before 0, after 200
+18:34:27Z killed with kill -9 during: 24823: -- Move one staged batch into the real tables. Runs inside a single tr
+18:34:28Z     files recorded before 200, after 200
+18:35:18Z 1. after two kills, scrambled order: 68451|67706|399|346|0 (landed|events|duplicates|rejected|difference)
+18:35:18Z     PASSED: the database matches the answer key
+18:36:04Z 2. batch 1 repeated after it was already saved: 68451|67706|399|346|0 (landed|events|duplicates|rejected|difference)
+18:36:04Z     PASSED: the database matches the answer key
+18:36:05Z     events and scoreboard unchanged: True
+18:36:59Z 3. 200 files sent again under new names: 103879|67706|35644|529|0 (landed|events|duplicates|rejected|difference)
+18:36:59Z     PASSED: the database matches the answer key
+18:37:00Z     events and scoreboard unchanged: True
+18:38:02Z 4. checkpoint deleted, all files read again: 103879|67706|35644|529|0 (landed|events|duplicates|rejected|difference)
+18:38:02Z     PASSED: the database matches the answer key
+18:38:02Z     events and scoreboard unchanged: True
+18:38:02Z PASSED: nothing lost, nothing counted twice

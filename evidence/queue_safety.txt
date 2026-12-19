@@ -1,0 +1,19 @@
+18:25:21Z topic test-20261219-182515, 3 partitions
+18:26:48Z job killed with kill -9 while the feed runs; 1480 rows stored
+18:27:57Z 1. live feed, job killed and restarted: 3219|3177|29|13|0 (landed|events|duplicates|rejected|difference)
+18:27:57Z     PASSED: the database matches the answer key
+18:27:58Z     seconds from queue to queryable, median, worst, files over 30 s: 9.8|46.8|6
+18:28:23Z 2. files sent again, onto the topic: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+18:28:23Z     PASSED: the database matches the answer key
+18:28:24Z     events and scoreboard unchanged: True
+18:29:02Z 3. checkpoint deleted, whole topic read again: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+18:29:02Z     PASSED: the database matches the answer key
+18:29:03Z     events and scoreboard unchanged: True
+18:30:27Z 4. same topic in batches of 60 rows: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+18:30:27Z     PASSED: the database matches the answer key
+18:30:27Z PASSED: nothing lost, nothing counted twice
+
+The same topic, in batches of 60 rows, with the same-file rule as it was before the queue:
+DIFFERS rows {'landed': 4816, 'events': 3180, 'duplicates': 1617, 'rejected': 19}
+        expected {'landed': 4816, 'events': 3177, 'duplicates': 1620, 'rejected': 19}
+FAILED: the database differs from the answer key

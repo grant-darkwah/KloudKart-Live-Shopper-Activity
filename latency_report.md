@@ -76,6 +76,26 @@ every step, rows landed equalled events + duplicates + rejected, and the scorebo
 At 12,000 that covers the rows stored by then: 4,539 files were still waiting a minute after the feed
 stopped. Full figures: `loadtest/results/`.
 
+### From a queue instead of the folder
+
+The same job reading a topic with three partitions, under the same limits. Time runs from the queue's own
+stamp to queryable.
+
+| Scenario | Runs | Median | p95 | Worst | Target met? |
+|---|---|---|---|---|---|
+| Normal feed, 26.5 rows/s, 3 minutes, 60 batches | 1 | 6.4 s | 11.1 s | 15.9 s | Yes |
+| Job killed under a live feed | 1 | 9.8 s | n/a | 46.8 s | **No**, for 6 batches around the restart |
+
+### Checked again after the queue change
+
+Supporting a queue added three indexes and a check to the SQL that stores a batch, so two folder steps were
+repeated with the final code. The change is within normal variation.
+
+| Rate asked | Rate achieved | Median | p95 | Worst | Target met? | CPUs used | Memory |
+|---|---|---|---|---|---|---|---|
+| 175 | 175.3 | 6.1 s | 10.7 s | 13.1 s | Yes | 0.30 | 1,283 MB |
+| 4,000 | 4,000.5 | 12.4 s | 17.8 s | 20.4 s | Yes | 0.99 | 1,421 MB |
+
 ## Before / after
 
 | Query / stage | Before | After | Change |
@@ -87,7 +107,7 @@ stopped. Full figures: `loadtest/results/`.
 
 - **The first 4,000 step was disturbed** by other tests on the same machine. It was repeated with nothing
   else running. Both are shown.
-- Each step ran once, apart from 4,000. Limits are ranges: 4,000 to 6,000 for Spark, 8,000 to 12,000 for the
+- Each step ran once, apart from 175 and 4,000. Limits are ranges: 4,000 to 6,000 for Spark, 8,000 to 12,000 for the
   script.
 - The feed and the database share the machine with the job, so a separate server could do better or worse.
 - The two designs check at different intervals. That explains up to 5 seconds of the difference in delay.

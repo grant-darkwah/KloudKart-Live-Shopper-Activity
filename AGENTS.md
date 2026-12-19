@@ -19,7 +19,7 @@ Update **Status** whenever a milestone finishes.
 | 6 | Incident drills | Sat | Both rehearsed and signed off 2026-12-19. Instructor's own drills not called yet |
 | 7 | ADRs, memo, improvement | Sat | Written; memo waiting for the user's check |
 | 8 | Clean rebuild and final check | Sat | Rebuild passed 2026-12-19; waiting for the user's final read |
-| 9 | Stretch: queue swap | Sun | Only if 0-8 are done |
+| 9 | Stretch: queue swap | Sat | Done, signed off 2026-12-19. Keep the folder; look again on 1 March 2027 |
 
 ## The goal
 
@@ -160,6 +160,7 @@ docker compose exec -T -e PGDATABASE=kk_test_cart monitor python3 - < tests/chec
 bash tests/demonstrate_alert.sh                   # freeze the job, watch the alert (about 4 minutes)
 bash tests/rehearse_drill_1.sh                    # kill mid-batch, recover from the runbook (about 6 minutes)
 bash tests/rehearse_drill_2.sh                    # change the scoreboard, then undo it (about 5 minutes)
+.venv/bin/python tests/prove_queue_safety.py      # the same on a queue; start it first with --profile kafka
 python3 tests/prove_duplicate_safety.py           # kills, re-sent files, lost checkpoint (about 5 minutes)
 ```
 
@@ -263,7 +264,7 @@ Use the exact headings in the shared `templates.md`.
 - [x] `client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
       we could not verify
 - [x] `improvement.md`, plus the improvement itself
-- [ ] Stretch: `decisions/ADR-005` on the queue swap
+- [x] Stretch: `decisions/ADR-005` on the queue swap
 
 Every ADR also states the cost if we are wrong, and what survives tripling and a swap to a queue.
 
@@ -275,8 +276,8 @@ purchases match the feed, provide a daily total Finance can check, and say this 
 Run the same job on a topic instead of the folder with as little change as possible, land the same
 tables, and replay the re-upload onto the topic to prove it is still duplicate-safe. ADR-005 covers
 what changed in the code, where the stream position is recorded and why it matters, partitions,
-retention, and a dated recommendation. Open point: messages carry no header line, so extra columns
-must be recognised from the row itself.
+retention, and a dated recommendation. Messages carry no header line, so columns are taken in the
+documented order and extra ones follow the twelfth. Never reuse a topic name: its offsets restart at 0.
 
 ## Grading rubric, in short
 
