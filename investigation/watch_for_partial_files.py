@@ -3,13 +3,17 @@
 Run: python3 investigation/watch_for_partial_files.py samples/normal 55
 """
 
+import argparse
 import os
-import sys
 import time
 
 
 def main():
-    folder, seconds = sys.argv[1], float(sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", help="folder the feed is writing to")
+    parser.add_argument("seconds", type=float, help="how long to watch")
+    arguments = parser.parse_args()
+    folder, seconds = arguments.folder, arguments.seconds
     known = set(os.listdir(folder))
     sizes, grew, polls = {}, {}, 0
     end = time.monotonic() + seconds
@@ -28,7 +32,7 @@ def main():
         time.sleep(0.0005)
     print(f"{polls} looks in {seconds:.0f} s; {len(sizes)} new names; {len(grew)} changed size after appearing")
     print("sizes seen:", dict(list(grew.items())[:5]))
-    print("unusual names:", [n for n in sizes if not (n.startswith("events_") and n.endswith(".csv"))][:5])
+    print("unusual names:", [name for name in sizes if not (name.startswith("events_") and name.endswith(".csv"))][:5])
 
 
 if __name__ == "__main__":

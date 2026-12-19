@@ -1,11 +1,11 @@
 """Count what is in a folder of landed files, without fixing anything.
 
-Run: python3 investigation/profile_feed.py samples/bulk
+Run: python3 investigation/profile_feed.py samples/normal
 """
 
+import argparse
 import csv
 import re
-import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +14,16 @@ COLUMNS = (
     "event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city"
 ).split(",")
 LOW_VARIETY = ["category", "event_type", "quantity", "currency", "device", "city"]
+
+
+def read_folder_argument(description):
+    """The folder named on the command line, or a clear message when it holds no feed files."""
+    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="folder with events_*.csv files, such as samples/normal")
+    folder = parser.parse_args().folder
+    if not any(folder.glob("events_*.csv")):
+        parser.error(f"no events_*.csv files in {folder}")
+    return folder
 
 
 def shape(value):
@@ -37,14 +47,17 @@ def show(title, counter, limit=40):
 
 def report_files(folder):
     paths = sorted(folder.glob("*"))
-    sequences = [int(p.name.split("_")[1]) for p in paths if p.name.startswith("events_")]
+    sequences = [int(path.name.split("_")[1]) for path in paths if path.name.startswith("events_")]
     seen = set(sequences)
     print(f"files {len(paths)}, sequence {min(seen)}-{max(seen)}")
     print("missing sequence numbers:", sorted(set(range(1, max(seen) + 1)) - seen))
-    print("repeated sequence numbers:", [n for n, c in Counter(sequences).items() if c > 1])
-    print("other file names:", [p.name for p in paths if not re.fullmatch(r"events_\d{6}_\d{8}T\d{6}\.csv", p.name)])
-    print("empty files:", [p.name for p in paths if p.stat().st_size == 0])
-    print("files not ending in a newline:", sum(not p.read_bytes().endswith(b"\n") for p in paths))
+    print("repeated sequence numbers:", [number for number, count in Counter(sequences).items() if count > 1])
+    print(
+        "other file names:",
+        [path.name for path in paths if not re.fullmatch(r"events_\d{6}_\d{8}T\d{6}\.csv", path.name)],
+    )
+    print("empty files:", [path.name for path in paths if path.stat().st_size == 0])
+    print("files not ending in a newline:", sum(not path.read_bytes().endswith(b"\n") for path in paths))
     non_utf8 = Counter()
     for path in paths:
         data = path.read_bytes()
@@ -75,7 +88,7 @@ def report_duplicates(rows):
         print(key, *[f"\n    {name}  {line}" for name, line in group])
 
     content = Counter(tuple(fields[1:]) for _, _, _, fields in rows)
-    print("rows identical except for event_id:", sum(c - 1 for c in content.values() if c > 1))
+    print("rows identical except for event_id:", sum(count - 1 for count in content.values() if count > 1))
 
 
 def parse_time(text):
@@ -104,41 +117,43 @@ def report_lateness(rows):
     print("\n== seconds from event to file name time, by time format")
     for name, values in delays.items():
         values.sort()
-        points = [values[int(q * (len(values) - 1))] for q in (0, 0.01, 0.5, 0.9, 0.99, 0.999, 1)]
+        points = [values[int(share * (len(values) - 1))] for share in (0, 0.01, 0.5, 0.9, 0.99, 0.999, 1)]
         print(f"{name:<34} n={len(values):>6} min/p1/p50/p90/p99/p99.9/max", [round(p) for p in points])
-    everything = [v for values in delays.values() for v in values]
+    everything = [delay for values in delays.values() for delay in values]
     edges = [-3600, -60, 0, 60, 300, 600, 1800, 3600, 7200, 14400, 86400]
-    print("later than (s):", {edge: sum(v > edge for v in everything) for edge in edges})
+    print("later than (s):", {edge: sum(delay > edge for delay in everything) for edge in edges})
 
 
 def main():
-    folder = Path(sys.argv[1])
+    folder = read_folder_argument(__doc__)
     report_files(folder)
     everything = list(read_rows(folder))
-    headers = [r for r in everything if r[3][:1] == ["event_id"]]
-    blank = [r for r in everything if not r[2].strip()]
-    data = [r for r in everything if r[3][:1] != ["event_id"] and r[2].strip()]
-    full = [r for r in data if len(r[3]) >= len(COLUMNS)]
-    short = [r for r in data if len(r[3]) < len(COLUMNS)]
+    headers = [row for row in everything if row[3][:1] == ["event_id"]]
+    blank = [row for row in everything if not row[2].strip()]
+    data = [row for row in everything if row[3][:1] != ["event_id"] and row[2].strip()]
+    full = [row for row in data if len(row[3]) >= len(COLUMNS)]
+    short = [row for row in data if len(row[3]) < len(COLUMNS)]
     print(
         f"\nlines {len(everything)} = headers {len(headers)} + blank {len(blank)} "
         f"+ full {len(full)} + short {len(short)}"
     )
-    print("files without a header:", len({r[0] for r in everything}) - len({r[0] for r in headers}))
-    print("header lines not on line 1:", sum(r[1] != 1 for r in headers))
-    show("header shapes", Counter(r[2] for r in headers))
-    last_line = {r[0]: r[1] for r in everything}
-    print("short rows on the last line of a file:", sum(r[1] == last_line[r[0]] for r in short))
+    print("files without a header:", len({row[0] for row in everything}) - len({row[0] for row in headers}))
+    print("header lines not on line 1:", sum(row[1] != 1 for row in headers))
+    show("header shapes", Counter(row[2] for row in headers))
+    last_line = {row[0]: row[1] for row in everything}
+    print("short rows on the last line of a file:", sum(row[1] == last_line[row[0]] for row in short))
     for _, number, line, _ in short[:5]:
         print("   line", number, line)
-    show("columns per full row", Counter(len(r[3]) for r in full))
-    show("13th column", Counter(r[3][12] for r in full if len(r[3]) > 12))
+    show("columns per full row", Counter(len(row[3]) for row in full))
+    show("13th column", Counter(row[3][12] for row in full if len(row[3]) > 12))
 
     for name in LOW_VARIETY:
-        show(name, Counter(r[3][COLUMNS.index(name)] for r in full))
+        show(name, Counter(row[3][COLUMNS.index(name)] for row in full))
     for name in ("event_id", "event_time", "session_id", "customer_id", "product_id", "unit_price"):
-        show(f"{name} formats", Counter(shape(r[3][COLUMNS.index(name)]) for r in full), 15)
-    padded = Counter(COLUMNS[i] for r in full for i, v in enumerate(r[3][:12]) if v != v.strip())
+        show(f"{name} formats", Counter(shape(row[3][COLUMNS.index(name)]) for row in full), 15)
+    padded = Counter(
+        COLUMNS[index] for row in full for index, value in enumerate(row[3][:12]) if value != value.strip()
+    )
     print("\nvalues with spaces around them:", dict(padded))
     report_duplicates(full)
     report_lateness(full)

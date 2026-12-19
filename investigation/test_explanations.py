@@ -1,16 +1,14 @@
 """Test the competing explanations for the oddities that have more than one.
 
-Run: python3 investigation/test_explanations.py samples/bulk
+Run: python3 investigation/test_explanations.py samples/normal
 """
 
-import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
-from pathlib import Path
 
 from examine_oddities import load
-from profile_feed import COLUMNS, show
+from profile_feed import COLUMNS, read_folder_argument, show
 
 CLEAN_CATEGORIES = {"Phones and Accessories", "Groceries", "Appliances", "Fashion"}
 
@@ -27,10 +25,10 @@ def repeated_action_gaps(rows):
             groups[(row["session_id"], row["product_id"], row["kind"])].append(row)
     pairs, agree = Counter(), Counter()
     for group in groups.values():
-        for a, b in combinations(group, 2):
-            gap = abs(int((b["time"] - a["time"]).total_seconds()))
+        for first, second in combinations(group, 2):
+            gap = abs(int((second["time"] - first["time"]).total_seconds()))
             pairs[gap] += 1
-            agree[gap] += (a["event_type"], a["quantity"]) == (b["event_type"], b["quantity"])
+            agree[gap] += (first["event_type"], first["quantity"]) == (second["event_type"], second["quantity"])
     print("\n== same session, product and action, different ID: all pairs by seconds apart")
     for gap in range(6):
         print(f"{gap} s: {pairs[gap]} pairs, {agree[gap] / max(pairs[gap], 1):.0%} with the same spelling and quantity")
@@ -41,7 +39,7 @@ def odd_category_labels(rows):
     for row in rows:
         if row["category"] in CLEAN_CATEGORIES:
             usual[row["product_id"]][row["category"]] += 1
-    clean_mismatch = sum(len(c) > 1 for p, c in usual.items() if len(p) == 4)
+    clean_mismatch = sum(len(labels) > 1 for product, labels in usual.items() if len(product) == 4)
     print("\n== 4-digit products that have two cleanly spelled categories:", clean_mismatch)
     matches = Counter()
     for row in rows:
@@ -59,8 +57,8 @@ def near_identical_reused_ids(rows):
     print("\n== reused IDs whose 12 standard columns match")
     for group in groups.values():
         versions = list(group.values())
-        if len(versions) > 1 and all(versions[0][c] == versions[1][c] for c in COLUMNS):
-            print(*[f"    {r['file']} line {r['line']} {r['raw'][-60:]!r}" for r in versions], sep="\n")
+        if len(versions) > 1 and all(versions[0][column] == versions[1][column] for column in COLUMNS):
+            print(*[f"    {row['file']} line {row['line']} {row['raw'][-60:]!r}" for row in versions], sep="\n")
 
 
 def lateness(rows):
@@ -72,7 +70,11 @@ def lateness(rows):
             order.append(minutes)
             buckets[
                 next(
-                    (f"<= {m} min" for m in (1, 2, 5, 10, 15, 20, 25, 30, 60, 120, 720, 1440, 1860) if minutes <= m),
+                    (
+                        f"<= {limit} min"
+                        for limit in (1, 2, 5, 10, 15, 20, 25, 30, 60, 120, 720, 1440, 1860)
+                        if minutes <= limit
+                    ),
                     "more",
                 )
             ] += 1
@@ -80,19 +82,20 @@ def lateness(rows):
 
 
 def file_order(folder):
-    paths = sorted(folder.glob("events_*.csv"), key=lambda p: p.stat().st_mtime_ns)
-    numbers = [int(p.name.split("_")[1]) for p in paths]
+    paths = sorted(folder.glob("events_*.csv"), key=lambda path: path.stat().st_mtime_ns)
+    numbers = [int(path.name.split("_")[1]) for path in paths]
     late = [(numbers[i - 1], numbers[i]) for i in range(1, len(numbers)) if numbers[i] < numbers[i - 1]]
     print("\n== files landing after a higher number:", len(late), late[:10])
     gaps = [
-        p.stat().st_mtime - datetime.strptime(p.name[14:29], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc).timestamp()
-        for p in paths
+        path.stat().st_mtime
+        - datetime.strptime(path.name[14:29], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc).timestamp()
+        for path in paths
     ]
     print("landing time minus file name time, seconds: min", round(min(gaps), 1), "max", round(max(gaps), 1))
 
 
 def main():
-    folder = Path(sys.argv[1])
+    folder = read_folder_argument(__doc__)
     rows = load(folder)
     repeated_action_gaps(rows)
     odd_category_labels(rows)
