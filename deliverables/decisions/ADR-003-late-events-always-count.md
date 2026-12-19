@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-19
-- **Decision owner:** Grant Darkwah Darkwah
+- **Decision owner:** Grant Sarfo Darkwah
 
 ## Context
 
