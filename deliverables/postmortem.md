@@ -2,7 +2,7 @@
 
 - **Date of incident:** 19 December 2026, 17:39 to 17:42 (Ghana time, UTC)
 - **Type:** our own rehearsal of Drill 1 on the live pipeline, not the instructor's drill
-- **Written by:** Grant Darkwah, 19 December 2026
+- **Written by:** Grant Sarfo Darkwah, 19 December 2026
 - **Evidence:** `evidence/drill_1_rehearsal.txt`
 
 This describes what the system allowed to happen, not who did what.
@@ -71,7 +71,7 @@ so after the restart it read the same three files again and saved them once.
 
 | Action | Why | Owner | Due |
 |---|---|---|---|
-| Have someone who has not seen the code follow the runbook | It has only been followed by its authors | Grant Darkwah | Before the trial starts |
+| Have someone who has not seen the code follow the runbook | It has only been followed by its authors | Grant Sarfo Darkwah | Before the trial starts |
 | Decide who is on call during the fashion sale, and send alerts to their phone | An inbox nobody is looking at does not help | Nana Adjei | One week before the sale |
-| Watch the monitor and the machine from a second machine | If the whole machine stops, no alert is sent | Grant Darkwah | Before the trial starts |
-| Put the simple script through these same drills | It starts in under a second, which would remove most of the recovery time (ADR-004) | Grant Darkwah | After the trial |
+| Watch the monitor and the machine from a second machine | If the whole machine stops, no alert is sent | Grant Sarfo Darkwah | Before the trial starts |
+| Put the simple script through these same drills | It starts in under a second, which would remove most of the recovery time (ADR-004) | Grant Sarfo Darkwah | After the trial |

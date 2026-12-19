@@ -1,6 +1,6 @@
 # Memo to Nana
 
-**From:** Grant Darkwah
+**From:** Grant Sarfo Darkwah
 **Date:** 19 December 2026
 **Subject:** The live shopper scoreboard works, and it can be simpler
 
