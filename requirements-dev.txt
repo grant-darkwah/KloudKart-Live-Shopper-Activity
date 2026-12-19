@@ -1,0 +1,2 @@
+# Tools for checking our code on this machine. The pipeline itself needs only Docker.
+ruff==0.17.8

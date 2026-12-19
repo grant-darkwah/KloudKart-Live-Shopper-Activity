@@ -1,0 +1,11 @@
+# Formatting and lint rules for our code: `ruff format .` and `ruff check .`
+[tool.ruff]
+line-length = 120
+target-version = "py310"  # the Python version inside the Spark container
+extend-exclude = ["event_generator.py"]  # supplied file, kept unmodified
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12

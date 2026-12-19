@@ -1,0 +1,268 @@
+# AGENTS.md: Live shopper activity at Kloud Kart (Module 5B, Spark Structured Streaming)
+
+Read this first. It says what we are building, the rules, and where we are.
+Update **Status** whenever a milestone finishes.
+
+**Deadline: Sunday 20 December 2026, 11:59 pm.** Aim to submit early evening.
+
+## Status
+
+| # | Milestone | Planned | State |
+|---|---|---|---|
+| - | `AGENTS.md` | Sat | Approved by the user, 19 December 2026 |
+| 0 | Setup | Sat | Done, signed off 2026-12-19 |
+| 1 | Data investigation | Sat | In progress |
+| 2 | Pipeline | Sat | Not started |
+| 3 | Duplicate and crash proof | Sat | Not started |
+| 4 | Freshness alert and first runbook | Sat | Not started |
+| 5 | Latency and load test | Sun | Not started |
+| 6 | Incident drills | Sun | Not started |
+| 7 | ADRs, memo, improvement | Sun | Not started |
+| 8 | Clean rebuild and final check | Sun | Not started |
+| 9 | Stretch: queue swap | Sun | Only if 0-8 are done |
+
+## The goal
+
+Nana Adjei, Head of Operations, learns what shoppers did from a report the next morning. During
+last month's flash sale, shoppers filled carts without buying, and nobody saw it in time to act.
+There is funding for one attempt, and the fashion sale is five weeks out.
+
+Nana wants:
+
+1. Shopper events (views, cart adds, purchases) queryable in under 30 seconds.
+2. Numbers to trust: a day's purchases match Finance exactly and nothing is counted twice.
+   Double-counting is feared more than slowness.
+3. A system that survives late, out-of-order and re-sent files without anyone being called.
+4. Proof from a real run, not an assurance.
+5. A live scoreboard per category (views, carts, purchases), updated about every minute.
+6. To hear from the system, not from a shopper, when numbers stop being fresh.
+7. An honest answer on whether Spark is needed at this size.
+
+When goals conflict: **correct counts first, then freshness, then extras.**
+
+## How we work
+
+- Claude writes the code in small pieces. The user evaluates it.
+- The user is new to streaming. For each piece: say what and why, run it, show the real result,
+  explain new terms, then say what to check.
+- Judgement calls belong to the user. Claude brings evidence, options and a recommendation; an ADR
+  records the decision.
+- Stop for the user's evaluation after each milestone.
+- Find data problems by querying the data, not by reading the generator's internals. Never use its
+  hidden `--emit-truth` option.
+- For each oddity: notice, count, investigate, decide, document, test. Not everything that looks
+  wrong is wrong.
+- Record measurements and findings as they happen, with the saved output behind them.
+
+## Hard rules
+
+- PostgreSQL is the analytics database. Everything runs on ordinary hardware, with no cloud.
+- No password in code, commands, reports, logs, screenshots or committed files. Secrets live only in
+  `.env`, which git ignores from before the first commit.
+- Never raise the Spark container's limits: 2 CPUs, 4 GB, driver 2 GB.
+- Every latency or throughput number states the CPU and memory it was measured on.
+- Supplied files stay unmodified. Our additions go in `docker-compose.override.yml`.
+- The delivered pipeline is a real streaming query, not a script on a timer.
+- Bad rows are set aside with a reason. They are never dropped and never crash the job.
+- Claims are proven by a run. Our own rehearsals are never presented as the instructor's drills.
+
+## Targets
+
+| Target | Measured from and to |
+|---|---|
+| Under 30 seconds | File landing in the folder to its rows being queryable |
+| Scoreboard updated at least every minute | New events to changed counts |
+| Nothing lost or counted twice | Landing files against the tables, difference 0 |
+
+Event delay (shopper's click to file landing) is reported separately, because we do not control it.
+
+## Design
+
+```
+generator -> landing/ -> [reader] -> [validate] -> [one DB transaction per batch] -> PostgreSQL
+                            |                                                           ^
+                       checkpoint                          monitor (separate) ----------+--> email
+```
+
+- **Reader:** the only part that knows where data comes from. It returns source, position, batch
+  file, landed time and raw line. It reads whole files, so missing headers and extra columns can be
+  handled instead of silently shifting values into the wrong fields.
+- **Validate:** explicit types. Bad rows go to `rejected_rows` with the original text and a reason.
+- **Write:** one transaction per batch. Insert events, skipping known event IDs; add only newly
+  inserted events to the scoreboard; save duplicates, rejects and file records. All or nothing.
+- **Row identity:** (source, position), meaning file and line, or partition and offset for a queue.
+  Reading something again never inflates any count.
+- **One writer at a time,** enforced by a database lock.
+- **Timing:** start with a batch about every 10 seconds and a limit on files per batch, then tune.
+
+| Table | Holds |
+|---|---|
+| `events` | One row per unique event |
+| `scoreboard_minute` | Views, carts and purchases by event minute and category |
+| `duplicate_rows` | Repeated deliveries that were skipped |
+| `rejected_rows` | Bad rows, original text and reason |
+| `landed_files` | When each file landed, when it became queryable, its row counts |
+
+### Two checks that must always hold
+
+1. rows landed = events + duplicates + rejected
+2. scoreboard = the same counts recalculated from `events`
+
+### Decisions so far
+
+| Topic | Decision | Final in |
+|---|---|---|
+| Where duplicates are remembered | PostgreSQL, permanently. Spark's memory forgets old IDs and can drop very late purchases | ADR-002 |
+| Same event ID, different details | Keep the first, set the second aside with a reason, investigate | After milestone 1 |
+| Late events | Always counted. A measured threshold marks when numbers stop being provisional | ADR-003 |
+| Scoreboard | Updated only from newly inserted events, in the same transaction | ADR-002 |
+
+## Environment
+
+- Spark 4.1.3 in local mode and PostgreSQL 16, in Docker. The generator runs on this machine.
+- Cohort: `cohort_1`. It seeds the feed, so the spelling must be exact.
+- `COMPOSE_PROJECT_NAME=kk5b`.
+- PostgreSQL uses port **5435** on this machine; 5432-5434 belong to other projects' databases. Do
+  not touch those containers.
+- Mailpit (test inbox): profile `alerts`. Redpanda (queue, stretch only): profile `kafka`.
+- `docker compose down` keeps the data. `docker compose down -v` deletes it all.
+
+## Layout
+
+```
+AGENTS.md
+docker-compose.yml, event_generator.py, spark/, .env.example    supplied, unchanged
+docker-compose.override.yml                                     our extra services
+.env                                                            secrets, ignored by git
+jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
+tests/        validation, replay, kill, lost checkpoint, reconciliation
+loadtest/     runner and saved results
+decisions/    ADRs
+data_findings.md, latency_report.md, runbook.md, postmortem.md, client_memo.md, improvement.md
+```
+
+## Milestones
+
+**0. Setup.** Copy the resources, create `.gitignore`, `.env` (the user sets the password) and the
+git repository, and start the containers.
+Done when Spark can write to and read from PostgreSQL, and git ignores `.env`.
+
+**1. Data investigation.** Run the normal feed, a flash sale and a replay into a sample folder.
+Examine headers, columns, IDs, types, times, lateness, categories, prices, file names and half-written
+files. Measure normal events per second.
+Done when `data_findings.md` is drafted with counts and the user has decided each rule.
+
+**2. Pipeline.** Tables, reader, validation, writer and tests.
+Done when both checks hold on a live run.
+
+**3. Duplicate and crash proof.** Re-send an afternoon of files; send late and out-of-order files;
+kill the job mid-write; lose the checkpoint.
+Done when counts are right after each test and the output is saved.
+
+**4. Freshness alert and first runbook.** A separate monitor that survives the job dying. Starting
+values: check every 10 seconds, fire after 3 bad checks, clear after 1 healthy minute, remind every
+30 minutes. "No files arriving" is a different message from "we are behind".
+Done when a paused job causes one alert, then one all-clear. The runbook is written now because the
+drills come without warning.
+
+**5. Latency and load test.** A 20-minute normal run and a flash-sale run. Then raise the rate in
+steps until freshness breaks or the generator falls short, for Spark and for a simple Python poller
+with the same SQL and limits. Use a separate folder, checkpoint and database.
+Done when each step records rate asked, rate achieved and latency.
+
+**6. Incident drills.** See below. They interrupt any milestone if the instructor calls them.
+
+**7. ADRs, memo, improvement.** Planned improvement: a "carts filling, nobody buying" warning per
+category, the exact signal Nana missed last month.
+
+**8. Clean rebuild and final check.** Rebuild in an empty environment from only the feed and `.env`,
+scan for passwords, and the user's final read.
+
+**9. Stretch.** See below.
+
+If time runs short, cut in this order: stretch, size of the improvement, extra load-test repeats.
+Never cut the duplicate proof, latency measurements, load test, runbook or drills.
+
+## Incident drills
+
+The instructor picks the moment. If neither is called before submission, we run our own and label
+them as rehearsals.
+
+**Drill 1, the job dies mid-batch.** Recover using only the runbook. Reconcile against the feed to
+prove nothing was lost or counted twice. Explain what was in flight and what happened to it.
+
+**Drill 2, a change the checkpoint can't absorb.** The instructor gives a change to how the scoreboard
+is aggregated. Ship it as a planned switch:
+
+1. Stop at a known batch.
+2. Retire the old checkpoint; keep it, do not delete it.
+3. Build the new scoreboard for the day so far from `events`.
+4. Start on a new checkpoint.
+5. Compare old and new totals to prove nothing was skipped or counted twice.
+
+Our totals live in the database, so the old checkpoint might have survived the change. We make the
+switch deliberately anyway, and say so.
+
+## Deliverables
+
+Use the exact headings in the shared `templates.md`.
+
+- [ ] `data_findings.md`: every problem, how it was found, its effect, ranked by danger to revenue,
+      every row reconciled, "looked wrong, is not wrong"
+- [ ] Pipeline and the SQL for every table, reproducible from the feed and `.env`
+- [ ] `decisions/ADR-001`: how we write to PostgreSQL
+- [ ] `decisions/ADR-002`: how events and scoreboard stay duplicate-safe
+- [ ] `decisions/ADR-003`: late data, with a number and the measurement behind it
+- [ ] `decisions/ADR-004`: "Is Spark justified at this volume?", with the volume where the answer flips
+- [ ] `latency_report.md`: landed-to-queryable time, and whether 30 seconds held
+- [ ] Load test: repeatable, with rate asked, rate achieved and latency per step
+- [ ] Freshness alert: shown firing and clearing, with who acts and what they do first
+- [ ] `runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
+      checkpoint is safe to delete; tested by someone else
+- [ ] `postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
+- [ ] `client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
+      we could not verify
+- [ ] `improvement.md`, plus the improvement itself
+- [ ] Stretch: `decisions/ADR-005` on the queue swap
+
+Every ADR also states the cost if we are wrong, and what survives tripling and a swap to a queue.
+
+**Known gap:** no Finance file was supplied, so an exact match with Finance cannot be proven. We prove
+purchases match the feed, provide a daily total Finance can check, and say this in the memo.
+
+## Stretch: queue swap
+
+Run the same job on a topic instead of the folder with as little change as possible, land the same
+tables, and replay the re-upload onto the topic to prove it is still duplicate-safe. ADR-005 covers
+what changed in the code, where the stream position is recorded and why it matters, partitions,
+retention, and a dated recommendation. Open point: messages carry no header line, so extra columns
+must be recognised from the row itself.
+
+## Grading rubric, in short
+
+| Area | What good looks like |
+|---|---|
+| Data diagnosis | Every problem found, categorised, counted and reconciled; ranked by risk |
+| Ingestion | A streaming query that keeps running; 30 seconds met and measured |
+| Processing | Bad rows quarantined; late data has a defended threshold; duplicate safety proven for events and scoreboard |
+| Reasoning | Every judgement call named and defended, with the cost if wrong and real alternatives |
+| Load test and Spark ADR | Repeatable; breaking point or generator ceiling found; verdict follows the numbers; simple design treated fairly |
+| Freshness alert | Fires and clears on a real run; threshold, check interval and repeats defended; first response stated |
+| Incidents | Both drills recovered and reconciled; runbook can be followed cold; blameless post-mortem |
+| Client work | A memo Nana can act on without a meeting; one improvement in Nana's terms |
+| Queue swap (stretch) | Minimal change, same guarantees, dated recommendation |
+
+## Quality checks
+
+Go through this list before calling any milestone done.
+
+| Check | What it means here |
+|---|---|
+| Readability, naming & formatting | Clear names, short functions, comments that explain why; Ruff clean |
+| Structure & script organization | Reader, validation, writer and monitor kept apart; SQL in `.sql` files; no dead or copied code |
+| Correctness, transforms & analytical rigor | Both "must always hold" checks pass; explicit types and time zone; claims backed by saved output |
+| Pipeline reliability & orchestration | Restart, replay, late-file and lost-checkpoint tests pass; one writer; clear failures |
+| Data quality & schema contracts | Explicit schema, database constraints, a reason on every rejected row, new columns noticed |
+| Reproducibility & dependencies | Pinned versions; documented commands work from an empty environment; load test repeatable |
+| Data governance & secrets | Password only in `.env`; files, git history and logs scanned; no customer details in reports |
+| Documentation & completeness | Template headings filled; documents match the code; no placeholders; every deliverable ticked |
