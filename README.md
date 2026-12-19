@@ -1,0 +1,73 @@
+# Kloud Kart live shopper activity
+
+Shopper events from the storefront, queryable within 30 seconds of landing, with a live scoreboard of
+views, carts and purchases per category. Nothing is counted twice, even when files are sent again.
+
+| Start here | For |
+|---|---|
+| `client_memo.md` | The answer for Nana, on one page |
+| `data_findings.md` | What is wrong with the feed, and every row accounted for |
+| `latency_report.md` | Whether 30 seconds held, and the load test |
+| `decisions/` | Four decision records, including "Is Spark justified at this volume?" |
+| `runbook.md` | How to run, check and repair the system |
+| `postmortem.md` | What happened when the job was killed mid-batch |
+| `improvement.md` | The warning when carts fill but few people buy |
+| `evidence/` | Saved output of the runs that the documents refer to |
+
+## Start it
+
+You need Docker with Compose 2.24 or later, and Python 3.10 or later.
+
+1. Create your settings: `cp .env.example .env`
+2. In `.env`, set `POSTGRES_PASSWORD` and `PGPASSWORD` to the same new password, letters and numbers only. If
+   port 5432 is taken, change `POSTGRES_PORT`.
+3. Start everything: `docker compose up -d --build`
+4. Send events for 3 minutes: `python3 event_generator.py --cohort cohort_1 --out landing --minutes 3`
+5. Look at the state: `docker compose exec monitor python3 jobs/monitor.py --status`
+
+| Page | Address |
+|---|---|
+| Alert inbox | http://localhost:8025 |
+| The streaming job | http://localhost:4041 |
+
+## Query it
+
+```
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+```sql
+-- The scoreboard for the last hour
+SELECT category, sum(views) AS views, sum(carts) AS carts, sum(purchases) AS purchases
+FROM scoreboard_minute
+WHERE minute >= now() - interval '1 hour'
+GROUP BY category;
+
+-- Purchases per day, for Finance
+SELECT * FROM daily_purchases;
+```
+
+## Check it
+
+| Command | Shows |
+|---|---|
+| `python3 tests/compare_with_expected.py landing kloudkart` | The database matches a separate recount of the files |
+| `python3 tests/check_odd_rows.py` | Rows the feed has not sent yet are handled |
+| `python3 tests/check_alert_rules.py` | When alerts fire, repeat and clear |
+| `bash tests/demonstrate_alert.sh` | The alert firing and clearing on a live feed |
+| `bash tests/rehearse_drill_1.sh` | Recovery after a kill in the middle of a batch |
+| `bash tests/rehearse_drill_2.sh` | Changing the scoreboard, and undoing it |
+
+`tests/prove_duplicate_safety.py` and the load test in `loadtest/` need sample files first:
+`python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale`.
+
+## How it works
+
+```
+storefront -> landing/ -> read -> clean -> one database transaction per batch -> PostgreSQL
+                                                                                     ^
+                                                       monitor (separate) -----------+--> email
+```
+
+The code is in `jobs/`: `stream_events.py` is the job, `lib/` its parts, `sql/` every table and view, and
+`simple_poller.py` the simpler design it was compared with.

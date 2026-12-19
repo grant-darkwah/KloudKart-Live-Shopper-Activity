@@ -6,6 +6,8 @@ services:
     volumes:
       - ./samples:/opt/kloudkart/samples:ro  # sample feeds, for tests only
       - ./landing_load:/opt/kloudkart/landing_load:ro  # feeds of the latency and load tests
+      # A checkpoints folder on this machine would belong to root, and the job could not write to it.
+      - spark_checkpoints:/opt/kloudkart/checkpoints
 
   # The streaming job. It has the same limits as the spark container, starts with
   # "docker compose up -d", and Docker restarts it if it crashes.
@@ -14,6 +16,8 @@ services:
       file: docker-compose.yml
       service: spark
     command: ["spark-submit", "/opt/kloudkart/jobs/stream_events.py"]
+    volumes:
+      - spark_checkpoints:/opt/kloudkart/checkpoints
     restart: unless-stopped
     environment:
       CHECKPOINT_NAME: ${CHECKPOINT_NAME:-stream_events}  # changed in .env to start on a new checkpoint

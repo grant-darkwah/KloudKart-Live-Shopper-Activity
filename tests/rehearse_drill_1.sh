@@ -4,7 +4,7 @@
 #
 # A batch is written in well under a second, too fast to hit by hand. So a second session holds the
 # scoreboard table for a moment: the job stops after storing its events and before counting them, and is
-# killed there. "docker kill" also prevents the automatic restart, so the alert and runbook are needed.
+# killed there. "docker compose kill" also prevents the automatic restart, so the alert and runbook are needed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 say() { echo "$(date -u +%T)Z $*"; }
@@ -23,7 +23,7 @@ blocked="FROM pg_stat_activity WHERE datname = current_database() AND wait_event
 until [ "$(sql "SELECT count(*) $blocked")" = 1 ]; do sleep 0.2; done
 say "a batch is half written: $(sql "SELECT 'transaction open for ' || round(extract(epoch FROM clock_timestamp() - xact_start), 1) || ' s, not committed' $blocked")"
 before=$(sql "SELECT events || ' events, ' || (SELECT count(*) FROM landed_files) || ' files' FROM check_rows")
-docker kill kk5b-stream-1 > /dev/null
+docker compose kill stream > /dev/null 2>&1
 say "JOB KILLED. Visible to queries at that moment: $before"
 sql "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()" > /dev/null
 sleep 3
