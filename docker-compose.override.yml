@@ -14,5 +14,27 @@ services:
       service: spark
     command: ["spark-submit", "/opt/kloudkart/jobs/stream_events.py"]
     restart: unless-stopped
+    environment:
+      CHECKPOINT_NAME: ${CHECKPOINT_NAME:-stream_events}  # changed in .env to start on a new checkpoint
     ports: !override
       - "127.0.0.1:${STREAM_UI_PORT:-4041}:4040"  # Spark UI of the running job
+
+  # Watches freshness and emails when it is lost. Separate, so that it survives the streaming job.
+  monitor:
+    extends:
+      file: docker-compose.yml
+      service: spark
+    command: ["python3", "-u", "/opt/kloudkart/jobs/monitor.py"]
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 256m
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      ALERT_FROM: scoreboard@kloudkart.example
+      ALERT_TO: ${ALERT_TO:-analyst-on-call@kloudkart.example}
+    ports: !override []
+
+  # The local inbox starts with everything else: an alert with nowhere to go is no alert.
+  mailpit:
+    profiles: !reset []

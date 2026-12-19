@@ -16,9 +16,10 @@ from lib.writer import BatchWriter
 
 
 def parse_arguments():
+    default_checkpoint = f"{os.environ.get('CHECKPOINT_DIR')}/{os.environ.get('CHECKPOINT_NAME', 'stream_events')}"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--landing", default=os.environ.get("LANDING_DIR"))
-    parser.add_argument("--checkpoint", default=f"{os.environ.get('CHECKPOINT_DIR')}/stream_events")
+    parser.add_argument("--checkpoint", default=default_checkpoint)
     parser.add_argument("--every", type=int, default=10, help="seconds between batches")
     parser.add_argument("--max-files", type=int, default=200, help="most files in one batch")
     parser.add_argument("--catch-up", action="store_true", help="process what has landed, then stop")

@@ -1,0 +1,35 @@
+15:22:59Z live feed started
+15:23:30Z streaming job frozen
+15:24:50Z streaming job released
+15:26:35Z live feed ended
+
+Monitor log:
+15:23:07,729Z monitor lag_s=8.3 waiting=3 ok 
+15:23:17,747Z monitor lag_s=15.3 waiting=1 ok 
+15:23:27,720Z monitor lag_s=7.3 waiting=3 ok 
+15:23:37,730Z monitor lag_s=17.3 waiting=6 ok 
+15:23:47,738Z monitor lag_s=27.3 waiting=10 ok 
+15:23:57,748Z monitor lag_s=37.3 waiting=13 BAD 
+15:24:07,752Z monitor lag_s=47.4 waiting=16 BAD 
+15:24:17,757Z monitor lag_s=57.4 waiting=20 BAD 
+15:24:17,776Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+15:24:27,757Z monitor lag_s=67.4 waiting=23 BAD 
+15:24:37,759Z monitor lag_s=77.4 waiting=26 BAD 
+15:24:47,768Z monitor lag_s=87.4 waiting=30 BAD 
+15:24:57,779Z monitor lag_s=91.0 waiting=2 BAD 
+15:25:07,789Z monitor lag_s=7.3 waiting=2 ok 
+15:25:17,798Z monitor lag_s=8.1 waiting=3 ok 
+15:25:27,807Z monitor lag_s=9.0 waiting=3 ok 
+15:25:37,863Z monitor lag_s=10.4 waiting=2 ok 
+15:25:47,843Z monitor lag_s=8.2 waiting=3 ok 
+15:25:57,828Z monitor lag_s=9.3 waiting=3 ok 
+15:26:07,831Z monitor lag_s=10.0 waiting=2 ok 
+15:26:07,839Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+15:26:17,841Z monitor lag_s=8.0 waiting=3 ok 
+15:26:27,852Z monitor lag_s=8.8 waiting=3 ok 
+
+Inbox, oldest first:
+15:24:17Z to analyst-on-call@kloudkart.example | [Kloud Kart] STALE: shopper numbers are behind
+    What is wrong: 20 files are waiting; the oldest rows are 57 seconds old. The limit is 30 seconds. What it means: the scoreboard is missing the latest activity. What it already shows is right. Who acts...
+15:26:07Z to analyst-on-call@kloudkart.example | [Kloud Kart] CLEARED: shopper numbers are fresh again
+    New shopper activity is visible within 30 seconds again. The problem lasted about 2 minutes. Worst delay seen: 91 seconds. Nothing to do now. Rows that were waiting have been added.

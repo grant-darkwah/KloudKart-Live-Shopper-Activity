@@ -1,0 +1,40 @@
+Database stopped for 45 s under a live feed. Spark: 2 CPUs, 4 GB.
+15:27:24Z database stopped
+15:28:12Z database started
+15:27:13,457Z monitor lag_s=0.6 waiting=1 ok 
+15:27:23,391Z monitor lag_s=7.9 waiting=1 ok 
+15:27:33,465Z monitor lag_s=inf waiting=0 BAD the database cannot be read (OperationalError)
+15:27:43,454Z monitor lag_s=inf waiting=0 BAD the database cannot be read (OperationalError)
+15:27:53,465Z monitor lag_s=inf waiting=0 BAD the database cannot be read (OperationalError)
+15:27:53,558Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+15:28:03,452Z monitor lag_s=inf waiting=0 BAD the database cannot be read (OperationalError)
+15:28:13,425Z monitor lag_s=inf waiting=0 BAD the database cannot be read (OperationalError)
+15:28:23,481Z monitor lag_s=61.6 waiting=21 BAD 
+15:28:33,464Z monitor lag_s=71.6 waiting=24 BAD 
+15:28:43,443Z monitor lag_s=77.8 waiting=1 BAD 
+15:28:53,456Z monitor lag_s=8.4 waiting=1 ok 
+15:29:03,463Z monitor lag_s=9.0 waiting=1 ok 
+15:29:13,480Z monitor lag_s=10.2 waiting=1 ok 
+15:29:23,466Z monitor lag_s=8.1 waiting=1 ok 
+15:29:33,475Z monitor lag_s=8.8 waiting=1 ok 
+15:29:43,484Z monitor lag_s=9.9 waiting=2 ok 
+15:29:53,489Z monitor lag_s=10.7 waiting=0 ok 
+15:29:53,496Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+15:30:03,503Z monitor lag_s=0.0 waiting=0 ok 
+15:30:13,505Z monitor lag_s=0.0 waiting=0 ok 
+
+2026-12-19 15:27:20,684Z writer batch=34 files=3 rows=263 new_events=263 slowest_file_s=7.9 write_s=0.1
+psycopg.errors.AdminShutdown: terminating connection due to administrator command
+psycopg.OperationalError: failed to resolve host None: [Errno -2] Name or service not known
+2026-12-19 15:28:27,813Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+2026-12-19 15:28:39,628Z writer batch=35 files=3 rows=238 new_events=236 slowest_file_s=77.8 write_s=0.1
+2026-12-19 15:28:42,734Z writer batch=36 files=24 rows=1926 new_events=1888 slowest_file_s=71.9 write_s=0.2
+2026-12-19 15:28:51,351Z writer batch=37 files=3 rows=310 new_events=309 slowest_file_s=8.4 write_s=0.0
+2026-12-19 15:29:01,004Z writer batch=38 files=3 rows=174 new_events=174 slowest_file_s=9.0 write_s=0.1
+2026-12-19 15:29:11,156Z writer batch=39 files=4 rows=308 new_events=307 slowest_file_s=10.2 write_s=0.0
+2026-12-19 15:29:21,085Z writer batch=40 files=3 rows=255 new_events=252 slowest_file_s=8.1 write_s=0.0
+2026-12-19 15:29:30,760Z writer batch=41 files=3 rows=175 new_events=173 slowest_file_s=8.8 write_s=0.0
+2026-12-19 15:29:40,937Z writer batch=42 files=3 rows=286 new_events=281 slowest_file_s=9.9 write_s=0.0
+2026-12-19 15:29:50,736Z writer batch=43 files=3 rows=229 new_events=229 slowest_file_s=10.7 write_s=0.0
+job restarts by Docker: 3
+PASSED: the database matches the answer key
