@@ -6,10 +6,10 @@ as a difference from the other.
 Run: python3 tests/expected_counts.py samples/normal
 """
 
+import argparse
 import csv
 import json
 import re
-import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -93,7 +93,12 @@ def scoreboard(stored):
 
 
 def main():
-    stored, outcome, reasons = expected(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="folder with events_*.csv files")
+    folder = parser.parse_args().folder
+    if not any(folder.glob("events_*.csv")):
+        parser.error(f"no events_*.csv files in {folder}")
+    stored, outcome, reasons = expected(folder)
     assert outcome["landed"] == outcome["events"] + outcome["duplicates"] + outcome["rejected"]
     print(json.dumps({"rows": outcome, "reasons": reasons, "scoreboard": scoreboard(stored)}, indent=2))
 

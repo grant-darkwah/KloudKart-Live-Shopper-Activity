@@ -25,7 +25,7 @@ is the discount enough?
 | `jobs/sql/cart_watch.sql` | The comparison |
 | `jobs/lib/cart_watch.py` | The rule and the email |
 | `jobs/monitor.py` | Runs it every minute |
-| `tests/check_cart_watch.py` | The test. Result in `evidence/cart_warning.txt` |
+| `tests/check_cart_watch.py` | The test, with its own sample data. Result in `evidence/cart_warning.txt` |
 
 Tested on three hours of traffic, made by repeating a real 20-minute sample:
 

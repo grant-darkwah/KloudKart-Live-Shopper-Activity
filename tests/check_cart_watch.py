@@ -1,32 +1,44 @@
 """Check the cart warning: silent on ordinary traffic, and quick when sales in one category stop.
 
-Run: docker compose exec -T -e PGDATABASE=kk_test_cart monitor python3 - < tests/check_cart_watch.py
-The database is a copy of a test database, with two hours of ordinary traffic made from its 20 minutes.
+Run it in a container, because it needs the database library:
+
+    docker compose run --rm -T --no-deps -v "$PWD/tests:/opt/kloudkart/tests:ro" \\
+        monitor python3 tests/check_cart_watch.py
+
+Uses real per-minute counts from a 20-minute run, saved in tests/data/. They go into a temporary table that
+hides the real scoreboard from this connection only, so the live numbers are neither read nor changed.
 """
 
+import csv
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import psycopg
 
 sys.path.insert(0, "/opt/kloudkart/jobs")
 from lib.cart_watch import read_categories
 
+SAMPLE = Path(__file__).parent / "data" / "scoreboard_19_minutes.csv"
+SAMPLE_MINUTES = 19
+COPIES = 10  # just over three hours: the warning compares with the two hours before
+END = datetime(2026, 12, 19, 18, 0, tzinfo=timezone.utc)
 BROKEN = "Fashion"
 
 
-def repeat_the_sample(connection):
-    """Lay the 20 sampled minutes end to end, 9 times over: 3 hours of real per-minute counts."""
+def lay_out_traffic(connection):
+    """Repeat the sample end to end, to make hours of ordinary traffic."""
     connection.execute(
-        "DELETE FROM scoreboard_minute"
-        " WHERE minute < (SELECT max(minute) FROM scoreboard_minute) - interval '18 minutes'"
+        "CREATE TEMP TABLE scoreboard_minute"
+        " (minute timestamptz, category text, views bigint, carts bigint, purchases bigint)"
     )
-    connection.execute(
-        "INSERT INTO scoreboard_minute (minute, category, views, carts, purchases)"
-        " SELECT minute - n * interval '19 minutes', category, views, carts, purchases"
-        " FROM scoreboard_minute, generate_series(1, 9) AS n"
-    )
-    return connection.execute("SELECT max(minute) FROM scoreboard_minute").fetchone()[0]
+    with SAMPLE.open(encoding="utf-8", newline="") as file:
+        sample = list(csv.DictReader(file))
+    with connection.cursor() as cursor, cursor.copy("COPY scoreboard_minute FROM STDIN") as copy:
+        for repeat in range(COPIES):
+            for row in sample:
+                minute = END - timedelta(minutes=int(row["minutes_before_end"]) + repeat * SAMPLE_MINUTES)
+                copy.write_row((minute, row["category"], row["views"], row["carts"], row["purchases"]))
 
 
 def weak_at(connection, moment):
@@ -34,21 +46,22 @@ def weak_at(connection, moment):
 
 
 def main():
-    # Nothing is committed, so the test can be run again.
+    print(f"Run on {datetime.now(timezone.utc):%Y-%m-%d}: tests/check_cart_watch.py")
     with psycopg.connect() as connection:
-        end = repeat_the_sample(connection)
-        minutes = [end - timedelta(minutes=m) for m in range(45, -1, -1)]
-        false_alarms = [m for m in minutes if weak_at(connection, m)]
-        print("ordinary traffic:", len(minutes), "checks,", len(false_alarms), "warnings")
+        lay_out_traffic(connection)
+        moments = [END - timedelta(minutes=before) for before in range(45, -1, -1)]
+        false_alarms = [moment for moment in moments if weak_at(connection, moment)]
+        print("ordinary traffic:", len(moments), "checks,", len(false_alarms), "warnings")
 
-        stopped = end - timedelta(minutes=40)
+        stopped = END - timedelta(minutes=40)
         connection.execute(
             "UPDATE scoreboard_minute SET purchases = purchases / 5 WHERE category = %s AND minute >= %s",
             (BROKEN, stopped),
         )
-        found = [(m, weak_at(connection, m)) for m in minutes if weak_at(connection, m)]
-        delay = (found[0][0] - stopped).total_seconds() / 60 if found else None
-        others = {name for _, names in found for name in names} - {BROKEN}
+        warnings = {moment: weak_at(connection, moment) for moment in moments}
+        warned = [moment for moment, names in warnings.items() if BROKEN in names]
+        delay = (warned[0] - stopped).total_seconds() / 60 if warned else None
+        others = set().union(*warnings.values()) - {BROKEN}
         print(f"{BROKEN} sales fall to a fifth: first seen after {delay} minutes")
         print("other categories warned:", others or "none")
         for sales in read_categories(connection, stopped + timedelta(minutes=20)):
@@ -56,7 +69,6 @@ def main():
                 f"   {sales.category}: carts {sales.carts}, sales {sales.purchases},"
                 f" usual {sales.expected:.0f}, weak {sales.is_weak}"
             )
-        connection.rollback()
     if false_alarms or others or delay is None or delay > 20:
         raise SystemExit("FAILED")
     print("PASSED")

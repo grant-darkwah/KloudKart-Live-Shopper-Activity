@@ -15,6 +15,7 @@ started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 python3 event_generator.py --cohort cohort_1 --out landing --minutes 5 > /dev/null &
 feed=$!
 trap 'kill $feed 2> /dev/null || true; docker compose up -d stream > /dev/null 2>&1' EXIT
+echo "Run on $(date -u +%F), times in UTC: bash tests/rehearse_drill_1.sh"
 say "live feed started"
 sleep 35
 

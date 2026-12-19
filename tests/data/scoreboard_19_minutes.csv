@@ -1,0 +1,77 @@
+minutes_before_end,category,views,carts,purchases
+18,Appliances,290,40,12
+18,Fashion,292,38,7
+18,Groceries,275,43,8
+18,Phones and Accessories,376,62,14
+17,Appliances,304,50,15
+17,Fashion,290,45,7
+17,Groceries,318,49,5
+17,Phones and Accessories,365,67,12
+16,Appliances,299,36,11
+16,Fashion,254,49,11
+16,Groceries,279,47,10
+16,Phones and Accessories,385,57,21
+15,Appliances,304,50,14
+15,Fashion,327,43,12
+15,Groceries,287,53,16
+15,Phones and Accessories,419,62,11
+14,Appliances,272,44,8
+14,Fashion,328,53,11
+14,Groceries,303,46,9
+14,Phones and Accessories,389,56,13
+13,Appliances,305,35,7
+13,Fashion,282,53,10
+13,Groceries,294,46,6
+13,Phones and Accessories,364,65,18
+12,Appliances,258,46,9
+12,Fashion,224,39,13
+12,Groceries,250,39,12
+12,Phones and Accessories,347,47,13
+11,Appliances,306,36,12
+11,Fashion,291,44,7
+11,Groceries,319,49,8
+11,Phones and Accessories,373,62,13
+10,Appliances,325,38,5
+10,Fashion,334,66,8
+10,Groceries,332,56,6
+10,Phones and Accessories,413,53,9
+9,Appliances,289,50,7
+9,Fashion,262,32,16
+9,Groceries,300,37,9
+9,Phones and Accessories,332,63,12
+8,Appliances,289,50,11
+8,Fashion,277,42,10
+8,Groceries,298,44,10
+8,Phones and Accessories,392,61,15
+7,Appliances,295,46,10
+7,Fashion,352,59,13
+7,Groceries,312,51,10
+7,Phones and Accessories,421,69,17
+6,Appliances,335,50,14
+6,Fashion,259,30,8
+6,Groceries,331,54,10
+6,Phones and Accessories,391,58,16
+5,Appliances,297,56,12
+5,Fashion,311,38,8
+5,Groceries,317,50,11
+5,Phones and Accessories,409,59,13
+4,Appliances,295,46,13
+4,Fashion,286,45,6
+4,Groceries,284,47,12
+4,Phones and Accessories,382,56,7
+3,Appliances,287,48,6
+3,Fashion,305,44,11
+3,Groceries,320,43,5
+3,Phones and Accessories,389,56,13
+2,Appliances,287,43,7
+2,Fashion,280,39,8
+2,Groceries,256,47,8
+2,Phones and Accessories,375,59,11
+1,Appliances,332,61,13
+1,Fashion,306,53,13
+1,Groceries,317,48,8
+1,Phones and Accessories,374,75,15
+0,Appliances,84,14,2
+0,Fashion,55,7,3
+0,Groceries,83,9,3
+0,Phones and Accessories,103,11,5

@@ -10,6 +10,7 @@ run in the spark container, with its 2 CPUs and 4 GB. Stop the live job first, s
 Adds one line per step to loadtest/results/<design>.csv.
 """
 
+import argparse
 import csv
 import os
 import shutil
@@ -19,6 +20,9 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "tests"))
+from stack import compose, kill_jobs, query, recreate_database
 
 STEP_MINUTES = float(os.environ.get("STEP_MINUTES", 3))
 WARM_UP_SECONDS = 25
@@ -30,19 +34,6 @@ JOBS = {
     "spark": "spark-submit jobs/stream_events.py --checkpoint checkpoints/load",
     "poller": "python3 jobs/simple_poller.py",
 }
-KILL = (
-    "for p in /proc/[0-9]*; do grep -qaE '[s]tream_events.py|[s]imple_poller.py' $p/cmdline 2>/dev/null"
-    " && kill -9 ${p#/proc/}; done; true"
-)
-
-
-def compose(*arguments, check=True):
-    command = ["docker", "compose", "exec", "-T", *arguments]
-    return subprocess.run(command, capture_output=True, text=True, check=check).stdout.strip()
-
-
-def query(sql, database=DATABASE):
-    return compose("db", "sh", "-c", f'psql -U "$POSTGRES_USER" -d {database} -AtF, -c "{sql}"')
 
 
 def cpu_seconds(service):
@@ -65,11 +56,10 @@ def feed(rate, minutes):
 
 
 def prepare(design):
-    compose("spark", "sh", "-c", KILL, check=False)
+    kill_jobs()
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
-    compose("db", "sh", "-c", f'dropdb -U "$POSTGRES_USER" --if-exists --force {DATABASE}')
-    compose("db", "sh", "-c", f'createdb -U "$POSTGRES_USER" {DATABASE}')
+    recreate_database(DATABASE)
     compose("spark", "rm", "-rf", "checkpoints/load")
     job = f"exec {JOBS[design]} --landing {FOLDER} > /tmp/load.log 2>&1"
     compose("-d", "-e", f"PGDATABASE={DATABASE}", "spark", "sh", "-c", job)
@@ -77,7 +67,7 @@ def prepare(design):
     deadline = time.time() + 90
     while True:
         landed = len(list(FOLDER.glob("events_*.csv")))
-        stored = query("SELECT count(*) FROM landed_files WHERE queryable_at IS NOT NULL") if landed else ""
+        stored = query("SELECT count(*) FROM landed_files WHERE queryable_at IS NOT NULL", DATABASE) if landed else ""
         if stored.isdigit() and int(stored) == landed:
             return
         if time.time() > deadline:
@@ -103,7 +93,9 @@ def run_step(design, rate):
     ended = time.time()
     while True:
         answer = query(
-            "SELECT batch_file, extract(epoch FROM queryable_at) FROM landed_files WHERE queryable_at > '-infinity'"
+            "SELECT batch_file, extract(epoch FROM queryable_at) FROM landed_files WHERE queryable_at > '-infinity'",
+            DATABASE,
+            separator=",",
         )
         stored = dict(line.split(",") for line in answer.splitlines())
         waiting = [name for name in landed_at if name not in stored]
@@ -113,7 +105,8 @@ def run_step(design, rate):
     now = time.time()
     delays = sorted(float(stored.get(name, now)) - moment for name, moment in landed_at.items())
     span = max(landed_at.values()) - min(landed_at.values())
-    difference, wrong = query("SELECT difference, (SELECT count(*) FROM check_scoreboard) FROM check_rows").split(",")
+    checks = query("SELECT difference, (SELECT count(*) FROM check_scoreboard) FROM check_rows", DATABASE)
+    difference, wrong = checks.split("|")
     worst = delays[-1]
     return {
         "time": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}",
@@ -136,13 +129,17 @@ def run_step(design, rate):
 
 
 def main():
-    design, rates = sys.argv[1], [int(rate) for rate in sys.argv[2:]]
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("design", choices=JOBS)
+    parser.add_argument("rates", type=int, nargs="+", help="rows per second, one step each")
+    arguments = parser.parse_args()
+    design, rates = arguments.design, arguments.rates
     results = Path(f"loadtest/results/{design}.csv")
     results.parent.mkdir(parents=True, exist_ok=True)
     for rate in rates:
         step = run_step(design, rate)
         is_new = not results.exists()
-        with results.open("a", newline="") as file:
+        with results.open("a", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, step)
             if is_new:
                 writer.writeheader()
@@ -151,7 +148,7 @@ def main():
         if step["within_30_s"] == "no":
             print("Freshness broke at this step, so higher rates are not tried.")
             break
-    compose("spark", "sh", "-c", KILL, check=False)
+    kill_jobs()
 
 
 if __name__ == "__main__":

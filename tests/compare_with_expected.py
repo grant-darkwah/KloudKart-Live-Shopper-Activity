@@ -3,12 +3,12 @@
 Run: python3 tests/compare_with_expected.py <folder> <database>
 """
 
+import argparse
 import json
-import subprocess
-import sys
 from pathlib import Path
 
 from expected_counts import expected, scoreboard
+from stack import query
 
 QUERY = """
 SELECT json_build_object(
@@ -25,15 +25,14 @@ SELECT json_build_object(
 """
 
 
-def stored(database):
-    command = ["docker", "compose", "exec", "-T", "db", "sh", "-c", f'psql -U "$POSTGRES_USER" -d {database} -At']
-    result = subprocess.run(command, input=QUERY, capture_output=True, text=True, check=True)
-    return json.loads(result.stdout)
-
-
 def main():
-    folder, database = Path(sys.argv[1]), sys.argv[2]
-    events, outcome, reasons = expected(folder)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="folder with every file that has landed")
+    parser.add_argument("database")
+    arguments = parser.parse_args()
+    if not any(arguments.folder.glob("events_*.csv")):
+        parser.error(f"no events_*.csv files in {arguments.folder}")
+    events, outcome, reasons = expected(arguments.folder)
     want = {
         "rows": dict(outcome),
         "reasons": dict(reasons),
@@ -41,7 +40,7 @@ def main():
         "scoreboard lines that disagree with events": 0,
         "files not marked queryable": 0,
     }
-    have = stored(database)
+    have = json.loads(query(QUERY, arguments.database))
     for part, value in want.items():
         print("same  " if have[part] == value else "DIFFERS", part, have[part])
         if have[part] != value:

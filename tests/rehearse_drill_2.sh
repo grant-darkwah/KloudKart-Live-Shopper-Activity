@@ -34,6 +34,7 @@ cp jobs/sql/schema.sql jobs/sql/merge.sql jobs/sql/rebuild_scoreboard.sql "$orig
 python3 event_generator.py --cohort cohort_1 --out landing --minutes 4 > /dev/null &
 feed=$!
 trap 'cp "$original"/*.sql jobs/sql/; kill $feed 2> /dev/null || true' EXIT
+echo "Run on $(date -u +%F), times in UTC: bash tests/rehearse_drill_2.sh"
 say "live feed started"
 sleep 30
 

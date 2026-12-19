@@ -4,8 +4,9 @@ Run: python3 tests/check_odd_rows.py
 """
 
 import shutil
-import subprocess
 from pathlib import Path
+
+from stack import compose, query, recreate_database
 
 DATABASE = "kk_test_odd"
 FOLDER = Path("samples/odd")
@@ -60,39 +61,32 @@ def write_files():
     (FOLDER / ".events_000006_20261219T100015.csv.partial").write_text(row("unfinished"))
 
 
-def compose(*arguments, text=None):
-    command = ["docker", "compose", "exec", "-T", *arguments]
-    return subprocess.run(command, input=text, capture_output=True, text=True, check=True).stdout
-
-
-def query(sql):
-    output = compose("db", "sh", "-c", f'psql -U "$POSTGRES_USER" -d {DATABASE} -AtF "|"', text=sql)
-    return [tuple(line.split("|")) for line in output.splitlines()]
+def rows_of(sql):
+    return [tuple(line.split("|")) for line in query(sql, DATABASE).splitlines()]
 
 
 def main():
     write_files()
-    compose(
-        "db", "sh", "-c", f'dropdb -U "$POSTGRES_USER" --if-exists {DATABASE}; createdb -U "$POSTGRES_USER" {DATABASE}'
-    )
+    recreate_database(DATABASE)
     job = "spark-submit jobs/stream_events.py --catch-up --landing samples/odd --checkpoint checkpoints/test_odd"
     compose("-e", f"PGDATABASE={DATABASE}", "spark", "sh", "-c", f"rm -rf checkpoints/test_odd; {job}")
 
     events = {
-        key: tuple(rest) for key, *rest in query("SELECT event_id, category, quantity, unit_price_ghs FROM events")
+        key: tuple(rest) for key, *rest in rows_of("SELECT event_id, category, quantity, unit_price_ghs FROM events")
     }
-    rejected = dict(query("SELECT split_part(raw_line, ',', 1), reason FROM rejected_rows"))
+    rejected = dict(rows_of("SELECT split_part(raw_line, ',', 1), reason FROM rejected_rows"))
     expected = {line.split(",")[0]: result for line, result in CASES}
     expected |= {"moved-1": "unexpected header", "moved-2": "unexpected header", "bad-byte": (PHONES, "1", "10.00")}
 
-    failures = [(k, v, (events | rejected).get(k)) for k, v in expected.items() if (events | rejected).get(k) != v]
-    files = {name: int(rows) for name, rows in query("SELECT batch_file, data_rows FROM landed_files")}
+    stored = events | rejected
+    failures = [(name, want, stored.get(name)) for name, want in expected.items() if stored.get(name) != want]
+    files = {name: int(rows) for name, rows in rows_of("SELECT batch_file, data_rows FROM landed_files")}
     # Spark passes over a file of 0 bytes. It holds no rows, but it is never recorded as landed either.
     if sorted(files.values()) != [0, 1, 2, len(CASES)]:
         failures.append(("rows per file", "4 files: 0, 1, 2 and all cases", files))
-    if query("SELECT difference FROM check_rows") != [("0",)]:
-        failures.append(("check_rows", 0, query("SELECT * FROM check_rows")))
-    if query("SELECT * FROM check_scoreboard"):
+    if rows_of("SELECT difference FROM check_rows") != [("0",)]:
+        failures.append(("check_rows", 0, rows_of("SELECT * FROM check_rows")))
+    if rows_of("SELECT * FROM check_scoreboard"):
         failures.append(("check_scoreboard", "no rows", "rows"))
     for name, want, have in failures:
         print(f"DIFFERS {name}: expected {want}, got {have}")

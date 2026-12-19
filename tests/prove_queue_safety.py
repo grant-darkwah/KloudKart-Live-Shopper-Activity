@@ -17,6 +17,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from kafka import KafkaConsumer, TopicPartition
+from stack import (
+    check_against_answer_key,
+    compose,
+    fingerprint,
+    kill_jobs,
+    query,
+    recreate_database,
+    say,
+    say_what_runs,
+)
 
 # A topic name is never used twice: its offsets would start again at 0 and look like rows already stored.
 TOPIC = f"test-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
@@ -27,31 +37,6 @@ FOLDER = Path("samples/queue")
 HEADER = (
     "event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city"
 )
-KILL = (
-    "for p in /proc/[0-9]*; do grep -qa '[s]tream_events.py' $p/cmdline 2>/dev/null && kill -9 ${p#/proc/}; done; true"
-)
-
-
-def say(text):
-    print(f"{datetime.now(timezone.utc):%H:%M:%S}Z {text}", flush=True)
-
-
-def compose(*arguments, text=None):
-    command = ["docker", "compose", "exec", "-T", *arguments]
-    return subprocess.run(command, input=text, capture_output=True, text=True, check=True).stdout.strip()
-
-
-def query(sql, database=DATABASE):
-    return compose("db", "sh", "-c", f'psql -U "$POSTGRES_USER" -d {database} -At', text=sql)
-
-
-def fingerprint():
-    """One short text that changes if any event or any scoreboard count changes."""
-    return query(
-        "SELECT (SELECT md5(string_agg(event_key::text, '' ORDER BY event_key)) FROM events) || ' ' ||"
-        " (SELECT md5(string_agg(concat_ws(',', minute, category, views, carts, purchases), ';'"
-        " ORDER BY minute, category)) FROM scoreboard_minute)"
-    )
 
 
 def start_job(*options, database=DATABASE):
@@ -66,7 +51,7 @@ def run_job(*options, database=DATABASE):
 
 
 def kill_job(job):
-    compose("spark", "sh", "-c", KILL)
+    kill_jobs()
     job.wait()
 
 
@@ -102,28 +87,20 @@ def save_topic_as_files():
 
 def wait_until_stored(seconds=90):
     deadline = time.time() + seconds
-    while int(query("SELECT landed FROM check_rows")) < rows_on_topic():
+    while int(query("SELECT landed FROM check_rows", DATABASE)) < rows_on_topic():
         if time.time() > deadline:
             raise SystemExit("FAILED: the job did not store everything on the topic")
         time.sleep(1)
 
 
 def check(label, database=DATABASE):
-    result = subprocess.run(
-        ["python3", "tests/compare_with_expected.py", str(FOLDER), database], capture_output=True, text=True
-    )
-    say(f"{label}: {query('SELECT * FROM check_rows', database)} (landed|events|duplicates|rejected|difference)")
-    say(f"    {result.stdout.strip().splitlines()[-1] if result.returncode == 0 else result.stdout + result.stderr}")
-    if result.returncode:
-        raise SystemExit(1)
+    check_against_answer_key(label, FOLDER, database)
 
 
 def prepare():
     for database in (DATABASE, SMALL_BATCHES):
-        compose("db", "sh", "-c", f'dropdb -U "$POSTGRES_USER" --if-exists {database}')
-        compose("db", "sh", "-c", f'createdb -U "$POSTGRES_USER" {database}')
-        schema = Path("jobs/sql/schema.sql").read_text(encoding="utf-8")
-        compose("db", "sh", "-c", f'psql -q -U "$POSTGRES_USER" -d {database}', text=schema)
+        recreate_database(database)
+        query(Path("jobs/sql/schema.sql").read_text(encoding="utf-8"), database)
     compose("spark", "rm", "-rf", CHECKPOINT)
     # The queue stamps each message itself, so "landed" means when it reached the queue.
     settings = ["-p", "3", "-c", "message.timestamp.type=LogAppendTime"]
@@ -132,13 +109,14 @@ def prepare():
 
 
 def main():
+    say_what_runs()
     prepare()
     job = start_job()
     time.sleep(25)
     feed = send("--cohort", "cohort_1", "--minutes", "2")
     time.sleep(60)
     kill_job(job)
-    say(f"job killed with kill -9 while the feed runs; {query('SELECT landed FROM check_rows')} rows stored")
+    say(f"job killed with kill -9 while the feed runs; {query('SELECT landed FROM check_rows', DATABASE)} rows stored")
     job = start_job()
     if feed.wait() != 0:
         raise SystemExit("FAILED: the feed stopped with an error")
@@ -149,10 +127,11 @@ def main():
         "    seconds from queue to queryable, median, worst, files over 30 s: "
         + query(
             "SELECT round(percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds)::numeric, 1), round(max(seconds), 1),"
-            " count(*) FILTER (WHERE seconds > 30) FROM file_latency"
+            " count(*) FILTER (WHERE seconds > 30) FROM file_latency",
+            DATABASE,
         )
     )
-    original = fingerprint()
+    original = fingerprint(DATABASE)
 
     if send("--replay", str(FOLDER)).wait() != 0:
         raise SystemExit("FAILED: the re-upload stopped with an error")
@@ -160,12 +139,12 @@ def main():
     kill_job(job)
     save_topic_as_files()
     check("2. files sent again, onto the topic")
-    say(f"    events and scoreboard unchanged: {fingerprint() == original}")
+    say(f"    events and scoreboard unchanged: {fingerprint(DATABASE) == original}")
 
     compose("spark", "rm", "-rf", CHECKPOINT)
     run_job()
     check("3. checkpoint deleted, whole topic read again")
-    unchanged = fingerprint() == original
+    unchanged = fingerprint(DATABASE) == original
     say(f"    events and scoreboard unchanged: {unchanged}")
 
     # Batches far smaller than a file, so that nearly every file is split between batches.

@@ -10,6 +10,7 @@ started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 python3 event_generator.py --cohort cohort_1 --out landing --minutes 3.6 > /dev/null &
 feed=$!
 trap 'docker compose unpause stream > /dev/null 2>&1 || true; kill $feed 2> /dev/null || true' EXIT
+echo "Run on $(date -u +%F), times in UTC: bash tests/demonstrate_alert.sh"
 say "live feed started"
 sleep 30
 docker compose pause stream > /dev/null 2>&1
