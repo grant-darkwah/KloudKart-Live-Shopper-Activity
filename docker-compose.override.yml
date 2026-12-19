@@ -1,0 +1,18 @@
+# Our additions to the supplied docker-compose.yml, which stays unchanged.
+# Docker Compose reads both files automatically.
+
+services:
+  spark:
+    volumes:
+      - ./samples:/opt/kloudkart/samples:ro  # sample feeds, for tests only
+
+  # The streaming job. It has the same limits as the spark container, starts with
+  # "docker compose up -d", and Docker restarts it if it crashes.
+  stream:
+    extends:
+      file: docker-compose.yml
+      service: spark
+    command: ["spark-submit", "/opt/kloudkart/jobs/stream_events.py"]
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:${STREAM_UI_PORT:-4041}:4040"  # Spark UI of the running job

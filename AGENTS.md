@@ -12,8 +12,8 @@ Update **Status** whenever a milestone finishes.
 | - | `AGENTS.md` | Sat | Approved by the user, 19 December 2026 |
 | 0 | Setup | Sat | Done, signed off 2026-12-19 |
 | 1 | Data investigation | Sat | Done, signed off 2026-12-19 |
-| 2 | Pipeline | Sat | In progress |
-| 3 | Duplicate and crash proof | Sat | Not started |
+| 2 | Pipeline | Sat | Done, signed off 2026-12-19 |
+| 3 | Duplicate and crash proof | Sat | In progress |
 | 4 | Freshness alert and first runbook | Sat | Not started |
 | 5 | Latency and load test | Sun | Not started |
 | 6 | Incident drills | Sun | Not started |
@@ -101,7 +101,14 @@ generator -> landing/ -> [reader] -> [validate] -> [one DB transaction per batch
 | `scoreboard_minute` | Views, carts and purchases by event minute and category |
 | `duplicate_rows` | Repeated deliveries that were skipped |
 | `rejected_rows` | Bad rows, original text and reason |
-| `landed_files` | When each file landed, when it became queryable, its row counts |
+| `landed_files` | When each file landed, when it became queryable, its number of rows |
+| `source_progress` | How far each source has been read, so reading it again changes nothing |
+| `products` | Category of each known product |
+
+Views: `check_rows`, `check_scoreboard`, `file_latency`, `daily_purchases`.
+
+Known behaviour: Spark passes over a completely empty (0-byte) file, so it never appears in
+`landed_files`. The monitor must ignore such files.
 
 ### Two checks that must always hold
 
@@ -132,6 +139,21 @@ generator -> landing/ -> [reader] -> [validate] -> [one DB transaction per batch
 - Mailpit (test inbox): profile `alerts`. Redpanda (queue, stretch only): profile `kafka`.
 - `docker compose down` keeps the data. `docker compose down -v` deletes it all.
 
+## Commands
+
+Run from this folder.
+
+```
+docker compose up -d --build                      # database and streaming job (service "stream")
+docker compose logs -f stream                     # one line per batch
+docker compose stop stream                        # stop the job; "start" resumes it
+python3 event_generator.py --cohort cohort_1 --out landing --minutes 3
+python3 tests/compare_with_expected.py landing kloudkart    # database against the answer key
+python3 tests/check_odd_rows.py                   # rows and files the feed has not sent yet
+```
+
+Spark UI of the job: http://localhost:4041. Only one copy of the job can write to a database.
+
 ## Layout
 
 ```
@@ -140,7 +162,8 @@ docker-compose.yml, event_generator.py, spark/, .env.example    supplied, unchan
 docker-compose.override.yml                                     our extra services
 .env                                                            secrets, ignored by git
 jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
-tests/        validation, replay, kill, lost checkpoint, reconciliation
+investigation/  scripts behind data_findings.md
+tests/        answer key, odd rows, replay, kill, lost checkpoint
 loadtest/     runner and saved results
 decisions/    ADRs
 data_findings.md, latency_report.md, runbook.md, postmortem.md, client_memo.md, improvement.md

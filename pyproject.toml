@@ -9,3 +9,6 @@ select = ["E", "F", "W", "I", "B", "C90"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12
+
+[tool.ruff.lint.isort]
+known-first-party = ["lib"]
