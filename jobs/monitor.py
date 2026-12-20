@@ -28,6 +28,7 @@ REMINDER_SECONDS = 30 * 60
 QUIET_FEED_SECONDS = 10 * 60  # the storefront normally sends a file every 3 seconds
 CART_CHECK_EVERY = 60
 CART_GOOD_SECONDS_TO_CLEAR = 5 * 60
+QUERYABLE_FILES = (Path(__file__).parent / "sql" / "queryable_files.sql").read_text(encoding="utf-8")
 log = logging.getLogger("monitor")
 
 
@@ -50,13 +51,7 @@ def read_state(landing, since):
     newest = now - max(landed.values()) if landed else None
     try:
         with psycopg.connect(connect_timeout=5) as connection:
-            queryable = connection.execute(
-                "SELECT batch_file, extract(epoch FROM queryable_at)::float8,"
-                " extract(epoch FROM queryable_at - landed_at)::float8"
-                # Only files still in the folder, so that a check stays quick when years of files are stored.
-                " FROM landed_files WHERE batch_file = ANY(%s) AND queryable_at IS NOT NULL",
-                (list(landed),),
-            ).fetchall()
+            queryable = connection.execute(QUERYABLE_FILES, {"files": list(landed)}).fetchall()
     except psycopg.Error as error:
         # The reason goes to the log. The email names only the kind, as its reader cannot act on more.
         log.error("the database cannot be read: %s", error)
@@ -182,7 +177,7 @@ def print_status(landing):
     if state.newest_file_age is not None:
         print(f"last file arrived: {state.newest_file_age:.0f} s ago")
     with psycopg.connect() as connection:
-        rows = connection.execute("SELECT * FROM check_rows").fetchone()
+        rows = connection.execute("SELECT landed, events, duplicates, rejected, difference FROM check_rows").fetchone()
         try:
             wrong = connection.execute("SELECT count(*) FROM check_scoreboard").fetchone()[0]
         except psycopg.errors.UndefinedTable:

@@ -30,6 +30,7 @@ class BatchWriter:
             self.connection.execute(load_sql("schema.sql"))
         self.stage_sql = load_sql("stage.sql")
         self.merge_sql = load_sql("merge.sql")
+        self.mark_queryable_sql = load_sql("mark_queryable.sql")
 
     def write(self, rows, batch_id):
         """Store a batch given as rows in STAGED_COLUMNS order."""
@@ -55,13 +56,4 @@ class BatchWriter:
 
     def _mark_queryable(self):
         """Stamp files after the commit: only then can anyone query their rows."""
-        return self.connection.execute(
-            """
-            WITH marked AS (
-                UPDATE landed_files SET queryable_at = clock_timestamp()
-                WHERE queryable_at IS NULL
-                RETURNING data_rows, extract(epoch FROM queryable_at - landed_at) AS seconds
-            )
-            SELECT count(*), coalesce(sum(data_rows), 0), coalesce(max(seconds), 0) FROM marked
-            """
-        ).fetchone()
+        return self.connection.execute(self.mark_queryable_sql).fetchone()
