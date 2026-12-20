@@ -14,12 +14,13 @@ QUERY = """
 SELECT json_build_object(
     'rows', (SELECT json_build_object('landed', landed, 'events', events, 'duplicates', duplicates,
                                       'rejected', rejected) FROM check_rows),
-    'reasons', (SELECT json_object_agg(reason, n) FROM (
-        SELECT reason, count(*) AS n FROM rejected_rows GROUP BY reason
-        UNION ALL SELECT reason, count(*) FROM duplicate_rows GROUP BY reason) AS r),
-    'scoreboard', (SELECT json_object_agg(category, json_build_object('cart', c, 'purchase', p, 'view', v)) FROM (
-        SELECT category, sum(carts) AS c, sum(purchases) AS p, sum(views) AS v
-        FROM scoreboard_minute GROUP BY category) AS s),
+    'reasons', (SELECT json_object_agg(reason, row_count) FROM (
+        SELECT reason, count(*) AS row_count FROM rejected_rows GROUP BY reason
+        UNION ALL
+        SELECT reason, count(*) FROM duplicate_rows GROUP BY reason) AS counted),
+    'scoreboard', (SELECT json_object_agg(category, kinds) FROM (
+        SELECT category, json_build_object('cart', sum(carts), 'purchase', sum(purchases), 'view', sum(views)) AS kinds
+        FROM scoreboard_minute GROUP BY category) AS totals),
     'scoreboard lines that disagree with events', (SELECT count(*) FROM check_scoreboard),
     'files not marked queryable', (SELECT count(*) FROM landed_files WHERE queryable_at IS NULL))
 """

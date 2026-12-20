@@ -7,7 +7,6 @@ Uses its own topic, checkpoint and databases, so the live data is not touched. A
     .venv/bin/python tests/prove_queue_safety.py
 """
 
-import os
 import shutil
 import subprocess
 import sys
@@ -16,38 +15,38 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from expected_counts import HEADER
 from kafka import KafkaConsumer, TopicPartition
 from stack import (
+    COHORT,
     check_against_answer_key,
+    check_unchanged,
     compose,
     fingerprint,
     kill_jobs,
     query,
     recreate_database,
+    require_idle_spark,
+    run_job,
     say,
-    say_what_runs,
+    setting,
+    start_job,
+    start_run,
 )
 
 # A topic name is never used twice: its offsets would start again at 0 and look like rows already stored.
 TOPIC = f"test-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
-SERVERS = f"localhost:{os.environ.get('REDPANDA_KAFKA_PORT', 19092)}"
+SERVERS = f"localhost:{setting('REDPANDA_KAFKA_PORT', '19092')}"
 DATABASE, SMALL_BATCHES = "kk_test_queue", "kk_test_queue_small"
 CHECKPOINT = "checkpoints/test_queue"
 FOLDER = Path("samples/queue")
-HEADER = (
-    "event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city"
-)
+PARTITIONS = 3
+JOB = f"spark-submit jobs/stream_events.py --topic {TOPIC} --checkpoint {CHECKPOINT}"
+JOB_LOG = Path("samples/test_queue_job.log")
 
 
-def start_job(*options, database=DATABASE):
-    job = f"exec spark-submit jobs/stream_events.py --topic {TOPIC} --checkpoint {CHECKPOINT} {' '.join(options)}"
-    command = ["docker", "compose", "exec", "-T", "-e", f"PGDATABASE={database}", "spark", "sh", "-c", job]
-    return subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
-def run_job(*options, database=DATABASE):
-    if start_job("--catch-up", *options, database=database).wait() != 0:
-        raise SystemExit("FAILED: the job stopped with an error")
+def run_to_end(*options, database=DATABASE):
+    run_job(" ".join([JOB, "--catch-up", *options]), database, JOB_LOG)
 
 
 def kill_job(job):
@@ -62,7 +61,7 @@ def send(*options):
 
 def rows_on_topic():
     consumer = KafkaConsumer(bootstrap_servers=SERVERS)
-    partitions = [TopicPartition(TOPIC, number) for number in range(3)]
+    partitions = [TopicPartition(TOPIC, number) for number in range(PARTITIONS)]
     total = sum(consumer.end_offsets(partitions).values())
     consumer.close()
     return total
@@ -73,7 +72,7 @@ def save_topic_as_files():
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
     consumer = KafkaConsumer(bootstrap_servers=SERVERS, auto_offset_reset="earliest", consumer_timeout_ms=3000)
-    consumer.assign([TopicPartition(TOPIC, number) for number in range(3)])
+    consumer.assign([TopicPartition(TOPIC, number) for number in range(PARTITIONS)])
     files = defaultdict(list)
     for message in consumer:
         files[dict(message.headers)["batch_file"].decode()].append((message.timestamp, message.value.decode()))
@@ -89,7 +88,7 @@ def wait_until_stored(seconds=90):
     deadline = time.time() + seconds
     while int(query("SELECT landed FROM check_rows", DATABASE)) < rows_on_topic():
         if time.time() > deadline:
-            raise SystemExit("FAILED: the job did not store everything on the topic")
+            raise SystemExit(f"FAILED: the job did not store everything on the topic. See {JOB_LOG}")
         time.sleep(1)
 
 
@@ -100,24 +99,21 @@ def check(label, database=DATABASE):
 def prepare():
     for database in (DATABASE, SMALL_BATCHES):
         recreate_database(database)
-        query(Path("jobs/sql/schema.sql").read_text(encoding="utf-8"), database)
     compose("spark", "rm", "-rf", CHECKPOINT)
     # The queue stamps each message itself, so "landed" means when it reached the queue.
-    settings = ["-p", "3", "-c", "message.timestamp.type=LogAppendTime"]
+    settings = ["-p", str(PARTITIONS), "-c", "message.timestamp.type=LogAppendTime"]
     compose("redpanda", "rpk", "topic", "create", TOPIC, *settings)
-    say(f"topic {TOPIC}, 3 partitions")
+    say(f"topic {TOPIC}, {PARTITIONS} partitions")
 
 
-def main():
-    say_what_runs()
-    prepare()
-    job = start_job()
+def prove():
+    job = start_job(JOB, DATABASE, JOB_LOG)
     time.sleep(25)
-    feed = send("--cohort", "cohort_1", "--minutes", "2")
+    feed = send("--cohort", COHORT, "--minutes", "2")
     time.sleep(60)
     kill_job(job)
     say(f"job killed with kill -9 while the feed runs; {query('SELECT landed FROM check_rows', DATABASE)} rows stored")
-    job = start_job()
+    job = start_job(JOB, DATABASE, JOB_LOG)
     if feed.wait() != 0:
         raise SystemExit("FAILED: the feed stopped with an error")
     wait_until_stored()
@@ -139,21 +135,29 @@ def main():
     kill_job(job)
     save_topic_as_files()
     check("2. files sent again, onto the topic")
-    say(f"    events and scoreboard unchanged: {fingerprint(DATABASE) == original}")
+    check_unchanged(original, DATABASE)
 
     compose("spark", "rm", "-rf", CHECKPOINT)
-    run_job()
+    run_to_end()
     check("3. checkpoint deleted, whole topic read again")
-    unchanged = fingerprint(DATABASE) == original
-    say(f"    events and scoreboard unchanged: {unchanged}")
+    check_unchanged(original, DATABASE)
 
     # Batches far smaller than a file, so that nearly every file is split between batches.
     compose("spark", "rm", "-rf", CHECKPOINT)
-    run_job("--max-rows", "60", database=SMALL_BATCHES)
+    run_to_end("--max-rows", "60", database=SMALL_BATCHES)
     check("4. same topic in batches of 60 rows", SMALL_BATCHES)
-    if not unchanged:
-        raise SystemExit("FAILED: a repeat changed the events or the scoreboard")
     say("PASSED: nothing lost, nothing counted twice")
+
+
+def main():
+    start_run()
+    require_idle_spark()
+    JOB_LOG.unlink(missing_ok=True)
+    prepare()
+    try:
+        prove()
+    finally:
+        kill_jobs()  # a test that fails halfway must not leave its job running
 
 
 if __name__ == "__main__":

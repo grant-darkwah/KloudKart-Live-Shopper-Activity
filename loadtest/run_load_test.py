@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "tests"))
-from stack import compose, kill_jobs, query, recreate_database
+from stack import COHORT, compose, kill_jobs, query, recreate_database, require_idle_spark, start_run
 
 STEP_MINUTES = float(os.environ.get("STEP_MINUTES", 3))
 WARM_UP_SECONDS = 25
@@ -30,8 +30,10 @@ DRAIN_SECONDS = 60  # how long the job may take to finish what is waiting once t
 TARGET_SECONDS = 30
 DATABASE = "kk_load"
 FOLDER = Path("landing_load/step")
+CHECKPOINT = "checkpoints/load"
+JOB_LOG = "/tmp/load.log"  # inside the spark container
 JOBS = {
-    "spark": "spark-submit jobs/stream_events.py --checkpoint checkpoints/load",
+    "spark": f"spark-submit jobs/stream_events.py --checkpoint {CHECKPOINT}",
     "poller": "python3 jobs/simple_poller.py",
 }
 
@@ -49,7 +51,7 @@ def memory_mb():
 
 
 def feed(rate, minutes):
-    command = ["python3", "event_generator.py", "--cohort", "cohort_1", "--out", str(FOLDER)]
+    command = ["python3", "event_generator.py", "--cohort", COHORT, "--out", str(FOLDER)]
     return subprocess.Popen(
         [*command, "--rate", str(rate), "--minutes", str(minutes)], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT
     )
@@ -60,18 +62,18 @@ def prepare(design):
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
     recreate_database(DATABASE)
-    compose("spark", "rm", "-rf", "checkpoints/load")
-    job = f"exec {JOBS[design]} --landing {FOLDER} > /tmp/load.log 2>&1"
+    compose("spark", "rm", "-rf", CHECKPOINT)
+    job = f"exec {JOBS[design]} --landing {FOLDER} > {JOB_LOG} 2>&1"
     compose("-d", "-e", f"PGDATABASE={DATABASE}", "spark", "sh", "-c", job)
     feed(50, WARM_UP_SECONDS / 60).wait()
     deadline = time.time() + 90
     while True:
         landed = len(list(FOLDER.glob("events_*.csv")))
-        stored = query("SELECT count(*) FROM landed_files WHERE queryable_at IS NOT NULL", DATABASE) if landed else ""
-        if stored.isdigit() and int(stored) == landed:
+        stored = int(query("SELECT count(*) FROM landed_files WHERE queryable_at IS NOT NULL", DATABASE))
+        if landed and stored == landed:
             return
         if time.time() > deadline:
-            raise SystemExit("FAILED: the job did not warm up. See /tmp/load.log in the spark container")
+            raise SystemExit(f"FAILED: the job did not warm up. See {JOB_LOG} in the spark container")
         time.sleep(1)
 
 
@@ -128,14 +130,16 @@ def run_step(design, rate):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("design", choices=JOBS)
-    parser.add_argument("rates", type=int, nargs="+", help="rows per second, one step each")
-    arguments = parser.parse_args()
-    design, rates = arguments.design, arguments.rates
-    results = Path(f"loadtest/results/{design}.csv")
-    results.parent.mkdir(parents=True, exist_ok=True)
+def require_quiet_machine():
+    """The live job would compete for the processor and make every result look worse than it is."""
+    command = ["docker", "compose", "ps", "--status", "running", "--services"]
+    running = subprocess.run(command, capture_output=True, text=True, check=True).stdout.split()
+    if "stream" in running:
+        raise SystemExit("FAILED: the live job is running. Stop it first: docker compose stop stream")
+    require_idle_spark()
+
+
+def run_steps(design, rates, results):
     for rate in rates:
         step = run_step(design, rate)
         is_new = not results.exists()
@@ -145,10 +149,26 @@ def main():
                 writer.writeheader()
             writer.writerow(step)
         print(step, flush=True)
+        if (step["rows_difference"], step["scoreboard_lines_wrong"]) != ("0", "0"):
+            raise SystemExit("FAILED: the counts are wrong at this step")
         if step["within_30_s"] == "no":
             print("Freshness broke at this step, so higher rates are not tried.")
             break
-    kill_jobs()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("design", choices=JOBS)
+    parser.add_argument("rates", type=int, nargs="+", help="rows per second, one step each")
+    arguments = parser.parse_args()
+    start_run()
+    require_quiet_machine()
+    results = Path(f"loadtest/results/{arguments.design}.csv")
+    results.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        run_steps(arguments.design, arguments.rates, results)
+    finally:
+        kill_jobs()
 
 
 if __name__ == "__main__":

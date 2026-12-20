@@ -6,13 +6,12 @@ Run: python3 tests/check_odd_rows.py
 import shutil
 from pathlib import Path
 
-from stack import compose, query, recreate_database
+from expected_counts import HEADER
+from stack import compose, query, recreate_database, require_idle_spark, start_run
 
 DATABASE = "kk_test_odd"
 FOLDER = Path("samples/odd")
-HEADER = (
-    "event_id,event_time,session_id,customer_id,product_id,category,event_type,quantity,unit_price,currency,device,city"
-)
+CHECKPOINT = "checkpoints/test_odd"
 # Each row has its own session, so that none counts as another row resent.
 GOOD = "{id},2026-12-19 10:00:00,s-{id},c-1,{product},{category},{type},{quantity},{price},{currency},ios,Accra"
 DEFAULTS = dict(product="9001", category="Fashion", type="purchase", quantity="1", price="10.00", currency="GHS")
@@ -66,10 +65,12 @@ def rows_of(sql):
 
 
 def main():
+    start_run()
+    require_idle_spark()
     write_files()
     recreate_database(DATABASE)
-    job = "spark-submit jobs/stream_events.py --catch-up --landing samples/odd --checkpoint checkpoints/test_odd"
-    compose("-e", f"PGDATABASE={DATABASE}", "spark", "sh", "-c", f"rm -rf checkpoints/test_odd; {job}")
+    job = f"spark-submit jobs/stream_events.py --catch-up --landing {FOLDER} --checkpoint {CHECKPOINT}"
+    compose("-e", f"PGDATABASE={DATABASE}", "spark", "sh", "-c", f"rm -rf {CHECKPOINT}; {job}")
 
     events = {
         key: tuple(rest) for key, *rest in rows_of("SELECT event_id, category, quantity, unit_price_ghs FROM events")
@@ -85,9 +86,12 @@ def main():
     if sorted(files.values()) != [0, 1, 2, len(CASES)]:
         failures.append(("rows per file", "4 files: 0, 1, 2 and all cases", files))
     if rows_of("SELECT difference FROM check_rows") != [("0",)]:
-        failures.append(("check_rows", 0, rows_of("SELECT * FROM check_rows")))
-    if rows_of("SELECT * FROM check_scoreboard"):
-        failures.append(("check_scoreboard", "no rows", "rows"))
+        failures.append(
+            ("check_rows", 0, rows_of("SELECT landed, events, duplicates, rejected, difference FROM check_rows"))
+        )
+    wrong_lines = rows_of("SELECT minute, category FROM check_scoreboard")
+    if wrong_lines:
+        failures.append(("check_scoreboard", "no rows", wrong_lines))
     for name, want, have in failures:
         print(f"DIFFERS {name}: expected {want}, got {have}")
     if failures:
