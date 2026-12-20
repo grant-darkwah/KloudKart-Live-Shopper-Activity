@@ -89,18 +89,22 @@ docker compose --profile kafka up -d --wait redpanda
 .venv/bin/python tests/prove_queue_safety.py
 ```
 
-`tests/prove_duplicate_safety.py` and the load test in `loadtest/` need sample files first:
-`python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale`.
+`python3 tests/prove_duplicate_safety.py` needs sample files first:
+`python3 event_generator.py --cohort cohort_1 --out samples/flash --flash-sale --no-wait --max-batches 400`.
+
+Run one test at a time. The tests share the `spark` container, so a second one refuses to start. The three `bash`
+scripts run on the live pipeline and add a few minutes of events to it. Every test ends with `PASSED`, or with
+`FAILED` and the reason. `COHORT=<name>` in front of a command uses another feed.
 
 ## What the evidence shows
 
-Our own runs, all on 19 December 2026. None of them is the instructor's drill.
+Our own runs, on 19 and 20 December 2026. None of them is the instructor's drill.
 
 | File in `evidence/` | Shows |
 |---|---|
 | `data_findings/` | The output behind every count in the findings, with customer numbers hidden |
 | `duplicate_safety.txt` | Kills, a repeated batch, re-sent files and a lost checkpoint change no count |
-| `duplicate_safety_after_queue_change.txt` | The same, with the final code |
+| `duplicate_safety_after_queue_change.txt` | The same, after the queue was added |
 | `queue_safety.txt` | The same on a queue, and the old rule failing there |
 | `live_crash_recovery.txt`, `live_kill_and_replay.txt` | The live job killed, recovering by itself |
 | `database_outage.txt` | The database stopped for 45 seconds |
@@ -111,7 +115,31 @@ Our own runs, all on 19 December 2026. None of them is the instructor's drill.
 | `drill_2_rehearsal.txt`, `drill_2_after_fix.txt` | The scoreboard changed and changed back. The first exposed an error in the status command; the second is after the repair |
 | `tidy_landing_folder.txt` | Old files moved out while the job keeps its place |
 | `clean_rebuild.txt` | The whole project built and tested from an empty folder |
-| `clean_rebuild_after_tidying.txt`, `queue_safety_after_tidying.txt` | Both proofs repeated on the final code |
+| `clean_rebuild_after_tidying.txt`, `queue_safety_after_tidying.txt` | Both proofs repeated after a tidy-up |
+| `final_code/` | Every test repeated on 20 December, on the code as submitted |
+
+## Known limits, and what guards each one
+
+| Limit | Guard |
+|---|---|
+| A crash delays files landing at that moment by up to 39 seconds, over the 30-second target | Docker restarts the job, and the freshness email goes out if it is not back within 40 to 50 seconds (`evidence/live_crash_recovery.txt`) |
+| A stopped database delays everything until it returns (77.8 seconds in a 45-second outage) | The email says "the database cannot be read"; the job restarts and catches up by itself (`evidence/database_outage.txt`) |
+| Purchases cannot be matched with Finance: no Finance figures were supplied | `daily_purchases` gives Finance one total per day to check; it matches the storefront's files exactly |
+| Events arrive up to 30 hours late, so a recent day's totals still change | `daily_purchases` marks a day final 36 hours after it ends, and counts anything added later (ADR-003) |
+| `checkout` counts as a purchase until Nana confirms it | Every event keeps its original type, so the totals can be recounted either way |
+| A landing folder holding months of files was not tested | The runbook moves files older than two days out each week ("Tidy the landing folder") |
+| The cart warning's limits were set on simulated traffic | It stays silent below 30 expected sales; review the limits after the first real promotion |
+
+## Security and personal data
+
+- **Passwords** live only in `.env`, which git ignores. Nothing else holds one; a scan of the files, the history and
+  the evidence found none.
+- **Every port** opens on this computer only (`docker-compose.override.yml`). The inbox and the Spark pages have no
+  login, so they must not be opened to a network.
+- **Customer and session numbers** stay in the database. The documents and evidence show counts only, and the
+  investigation output has customer numbers hidden.
+- **Alerts** go to Mailpit, the test inbox supplied with the lab. A real installation would send them through the
+  company's mail server, with a login and encryption.
 
 ## Where errors go
 

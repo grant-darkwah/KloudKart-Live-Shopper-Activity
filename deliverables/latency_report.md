@@ -92,7 +92,7 @@ stamp to queryable.
 ### Checked again after the queue change
 
 Supporting a queue added three indexes and a check to the SQL that stores a batch, so two folder steps were
-repeated with the final code. The change is within normal variation.
+repeated with the new code. The change is within normal variation.
 
 | Rate asked | Rate achieved | Median | p95 | Worst | Target met? | CPUs used | Memory |
 |---|---|---|---|---|---|---|---|

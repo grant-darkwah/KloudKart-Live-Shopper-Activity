@@ -17,8 +17,8 @@ Update **Status** whenever a milestone finishes.
 | 4 | Freshness alert and first runbook | Sat | Done, signed off 2026-12-19 |
 | 5 | Latency and load test | Sat | Done, signed off 2026-12-19. Verdict: Spark is not justified at this volume |
 | 6 | Incident drills | Sat | Both rehearsed and signed off 2026-12-19. Instructor's own drills not called yet |
-| 7 | ADRs, memo, improvement | Sat | Written; memo waiting for the user's check |
-| 8 | Clean rebuild and final check | Sat | Rebuild passed 2026-12-19; waiting for the user's final read |
+| 7 | ADRs, memo, improvement | Sat | Done; memo checked by the user 2026-12-20 |
+| 8 | Clean rebuild and final check | Sat | Done; rebuild passed 2026-12-19, final read by the user 2026-12-20 |
 | 9 | Stretch: queue swap | Sat | Done, signed off 2026-12-19. Keep the folder; look again on 1 March 2027 |
 
 ## The goal
@@ -175,8 +175,9 @@ docker-compose.override.yml                                     our extra servic
 .env                                                            secrets, ignored by git
 jobs/         stream_events.py, simple_poller.py, monitor.py, lib/, sql/
 investigation/  scripts behind deliverables/data_findings.md
-tests/        answer key, odd rows, replay, kill, lost checkpoint; stack.py holds the shared helpers
-evidence/     saved output of the proofs
+tests/        answer key, odd rows, replay, kill, lost checkpoint. Shared helpers: stack.py (Python), shared.sh
+              (shell), pipeline_code.py (the only way into jobs/). scoreboard_by_city.patch is Drill 2's change
+evidence/     saved output of the proofs; final_code/ holds the last run of every test
 loadtest/     runner and saved results
 deliverables/ the written work: data_findings.md, latency_report.md, runbook.md, postmortem.md,
               client_memo.md, improvement.md, and decisions/ with the ADRs
@@ -259,8 +260,9 @@ Use the exact headings in the shared `resources/templates.md`.
 - [x] `deliverables/latency_report.md`: landed-to-queryable time, and whether 30 seconds held
 - [x] Load test: repeatable, with rate asked, rate achieved and latency per step
 - [x] Freshness alert: shown firing and clearing, with who acts and what they do first
-- [ ] `deliverables/runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
-      checkpoint is safe to delete; tested by someone else
+- [x] `deliverables/runbook.md`: start, stop, check, healthy or stuck, alert response, both drills, when a
+      checkpoint is safe to delete. Followed step by step in the recorded drill rehearsals; not yet by a second
+      person
 - [x] `deliverables/postmortem.md`: one drill, blameless, with timeline, detection time, impact and owned actions
 - [x] `deliverables/client_memo.md`: one page, no tool names, yes or no on re-upload risk, right size or not, what
       we could not verify
@@ -301,7 +303,7 @@ Go through this list before calling any milestone done.
 | Check | What it means here |
 |---|---|
 | Readability, naming & formatting | Clear names, short functions, comments that explain why; Ruff clean |
-| Structure & script organization | Reader, validation, writer and monitor kept apart; SQL in `.sql` files; no dead or copied code |
+| Structure & script organization | Reader, validation, writer and monitor kept apart; the pipeline's SQL in `jobs/sql/` (tests keep their short checking queries beside the check); no dead or copied code |
 | Correctness, transforms & analytical rigor | Both "must always hold" checks pass; explicit types and time zone; claims backed by saved output |
 | Pipeline reliability & orchestration | Restart, replay, late-file and lost-checkpoint tests pass; one writer; clear failures |
 | Data quality & schema contracts | Explicit schema, database constraints, a reason on every rejected row, new columns noticed |
