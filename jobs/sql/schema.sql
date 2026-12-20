@@ -120,11 +120,13 @@ WITH recounted AS (
     FROM events
     GROUP BY 1, 2
 )
-SELECT minute, category, s.views, s.carts, s.purchases,
-       r.views AS recounted_views, r.carts AS recounted_carts, r.purchases AS recounted_purchases
-FROM scoreboard_minute AS s
-FULL JOIN recounted AS r USING (minute, category)
-WHERE (s.views, s.carts, s.purchases) IS DISTINCT FROM (r.views, r.carts, r.purchases);
+SELECT minute, category, board.views, board.carts, board.purchases,
+       recounted.views AS recounted_views, recounted.carts AS recounted_carts,
+       recounted.purchases AS recounted_purchases
+FROM scoreboard_minute AS board
+FULL JOIN recounted USING (minute, category)
+WHERE (board.views, board.carts, board.purchases)
+      IS DISTINCT FROM (recounted.views, recounted.carts, recounted.purchases);
 
 -- Landed-to-queryable time of each file, in seconds.
 CREATE OR REPLACE VIEW file_latency AS

@@ -1,9 +1,9 @@
 -- Move one staged batch into the real tables. Runs inside a single transaction: all or nothing.
 
 -- 1. Forget rows that were already handled, as happens when a batch is repeated after a crash.
-DELETE FROM staged_rows AS s
-USING source_progress AS p
-WHERE s.source = p.source AND s.position <= p.last_position;
+DELETE FROM staged_rows AS staged
+USING source_progress AS progress
+WHERE staged.source = progress.source AND staged.position <= progress.last_position;
 
 -- 2. Set bad rows aside.
 INSERT INTO rejected_rows (source, position, batch_file, reason, raw_line, landed_at)
@@ -31,17 +31,20 @@ WITH continued AS (
     ) AS earlier
     ORDER BY batch_file, contents_key, preference
 )
-SELECT s.*,
-       s.event_key <> coalesce(
+SELECT staged.*,
+       staged.event_key <> coalesce(
            stored.event_key,
-           first_value(s.event_key) OVER (PARTITION BY s.batch_file, s.contents_key ORDER BY s.position)
+           first_value(staged.event_key) OVER (
+               PARTITION BY staged.batch_file, staged.contents_key ORDER BY staged.position
+           )
        ) OR EXISTS (
-           SELECT 1 FROM duplicate_rows AS d
-           WHERE d.event_key = s.event_key AND d.reason = 'same contents, new ID, same file'
+           SELECT 1 FROM duplicate_rows AS earlier_duplicate
+           WHERE earlier_duplicate.event_key = staged.event_key
+             AND earlier_duplicate.reason = 'same contents, new ID, same file'
        ) AS is_resent
-FROM staged_rows AS s
+FROM staged_rows AS staged
 LEFT JOIN stored USING (batch_file, contents_key)
-WHERE s.is_data AND s.reject_reason IS NULL;
+WHERE staged.is_data AND staged.reject_reason IS NULL;
 
 -- 4. Store new events. The primary key skips exact copies, in this batch or any earlier one.
 CREATE TEMP TABLE new_events (source text, position bigint, minute timestamptz, category text, kind text)
@@ -53,14 +56,16 @@ WITH inserted AS (
         unit_price_ghs, device, city, ab_variant, raw_event_type, raw_category, raw_quantity,
         raw_unit_price, raw_currency, source, position, batch_file, landed_at, contents_key
     )
-    SELECT v.event_key, v.event_id, v.event_time, v.kind, coalesce(p.category, v.category), v.product_id,
-           v.session_id, v.customer_id, v.quantity, v.unit_price_ghs, v.device, v.city, v.ab_variant,
-           v.raw_event_type, v.raw_category, v.raw_quantity, v.raw_unit_price, v.raw_currency,
-           v.source, v.position, v.batch_file, v.landed_at, v.contents_key
-    FROM valid_rows AS v
-    LEFT JOIN products AS p USING (product_id)
-    WHERE NOT v.is_resent
-    ORDER BY v.batch_file, v.position
+    SELECT valid.event_key, valid.event_id, valid.event_time, valid.kind,
+           coalesce(product.category, valid.category), valid.product_id, valid.session_id, valid.customer_id,
+           valid.quantity, valid.unit_price_ghs, valid.device, valid.city, valid.ab_variant,
+           valid.raw_event_type, valid.raw_category, valid.raw_quantity, valid.raw_unit_price,
+           valid.raw_currency, valid.source, valid.position, valid.batch_file, valid.landed_at,
+           valid.contents_key
+    FROM valid_rows AS valid
+    LEFT JOIN products AS product USING (product_id)
+    WHERE NOT valid.is_resent
+    ORDER BY valid.batch_file, valid.position
     ON CONFLICT (event_key) DO NOTHING
     RETURNING source, position, date_trunc('minute', event_time), category, kind
 )
@@ -82,26 +87,26 @@ SET views      = board.views + excluded.views,
 
 -- 6. Every valid row that was not stored is a duplicate.
 INSERT INTO duplicate_rows (source, position, batch_file, event_id, event_key, contents_key, reason, landed_at)
-SELECT v.source, v.position, v.batch_file, v.event_id, v.event_key, v.contents_key,
-       CASE WHEN v.is_resent THEN 'same contents, new ID, same file' ELSE 'exact copy' END,
-       v.landed_at
-FROM valid_rows AS v
-LEFT JOIN new_events AS n USING (source, position)
-WHERE n.source IS NULL;
+SELECT valid.source, valid.position, valid.batch_file, valid.event_id, valid.event_key, valid.contents_key,
+       CASE WHEN valid.is_resent THEN 'same contents, new ID, same file' ELSE 'exact copy' END,
+       valid.landed_at
+FROM valid_rows AS valid
+LEFT JOIN new_events AS new_event USING (source, position)
+WHERE new_event.source IS NULL;
 
 -- 7. Record the files and how far each source has been read.
-INSERT INTO landed_files AS f (batch_file, landed_at, data_rows)
+INSERT INTO landed_files AS landed (batch_file, landed_at, data_rows)
 SELECT batch_file, max(landed_at), count(*) FILTER (WHERE is_data)
 FROM staged_rows
 GROUP BY batch_file
 ON CONFLICT (batch_file) DO UPDATE
-SET landed_at    = greatest(f.landed_at, excluded.landed_at),
-    data_rows    = f.data_rows + excluded.data_rows,
+SET landed_at    = greatest(landed.landed_at, excluded.landed_at),
+    data_rows    = landed.data_rows + excluded.data_rows,
     queryable_at = NULL;
 
-INSERT INTO source_progress AS p (source, last_position)
+INSERT INTO source_progress AS progress (source, last_position)
 SELECT source, max(position)
 FROM staged_rows
 GROUP BY source
 ON CONFLICT (source) DO UPDATE
-SET last_position = greatest(p.last_position, excluded.last_position);
+SET last_position = greatest(progress.last_position, excluded.last_position);
