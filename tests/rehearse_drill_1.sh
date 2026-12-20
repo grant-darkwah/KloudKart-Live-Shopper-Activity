@@ -5,50 +5,57 @@
 # A batch is written in well under a second, too fast to hit by hand. So a second session holds the
 # scoreboard table for a moment: the job stops after storing its events and before counting them, and is
 # killed there. "docker compose kill" also prevents the automatic restart, so the alert and runbook are needed.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-say() { echo "$(date -u +%T)Z $*"; }
-sql() { docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At' <<< "$1"; }
-emails() { docker compose logs monitor --no-log-prefix --since "$started" | grep -c "email sent: .*$1" || true; }
-started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+source "$(dirname "$0")/shared.sh"
 
-python3 event_generator.py --cohort cohort_1 --out landing --minutes 5 > /dev/null &
-feed=$!
-trap 'kill $feed 2> /dev/null || true; docker compose up -d stream > /dev/null 2>&1' EXIT
-echo "Run on $(date -u +%F), times in UTC: bash tests/rehearse_drill_1.sh"
-say "live feed started"
+BLOCKED="FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
+WRITER_LOCK=52026 # the same number as in jobs/lib/writer.py
+
+batch_is_blocked() { [ "$(sql "SELECT count(*) $BLOCKED")" = 1 ]; }
+stored() { sql "SELECT events || ' events, ' || (SELECT count(*) FROM landed_files) || ' files' FROM check_rows"; }
+
+clean_up() {
+    stop_feed
+    docker compose up -d stream > /dev/null 2>&1
+}
+trap clean_up EXIT
+
+begin
+start_feed 5
 sleep 35
 
 sql "BEGIN; LOCK TABLE scoreboard_minute IN SHARE MODE; SELECT pg_sleep(60);" > /dev/null 2>&1 &
-blocked="FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
-until [ "$(sql "SELECT count(*) $blocked")" = 1 ]; do sleep 0.2; done
-say "a batch is half written: $(sql "SELECT 'transaction open for ' || round(extract(epoch FROM clock_timestamp() - xact_start), 1) || ' s, not committed' $blocked")"
-before=$(sql "SELECT events || ' events, ' || (SELECT count(*) FROM landed_files) || ' files' FROM check_rows")
+wait_for 50 "a half-written batch" batch_is_blocked
+age=$(sql "SELECT round(extract(epoch FROM clock_timestamp() - xact_start), 1) $BLOCKED")
+say "a batch is half written: transaction open for $age s, not committed"
+before=$(stored)
 docker compose kill stream > /dev/null 2>&1
 say "JOB KILLED. Visible to queries at that moment: $before"
-sql "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()" > /dev/null
+sql "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+     WHERE query LIKE '%pg_sleep(60)%' AND pid <> pg_backend_pid()" > /dev/null
 sleep 3
-say "after the database undid the batch:            $(sql "SELECT events || ' events, ' || (SELECT count(*) FROM landed_files) || ' files' FROM check_rows"), connections writing: $(sql "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND objid = 52026")"
+after=$(stored)
+writers=$(sql "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND objid = $WRITER_LOCK")
+say "after the database undid the batch:            $after, connections writing: $writers"
+[ "$before" = "$after" ] || fail "rows of an unfinished batch became visible"
 
-until [ "$(emails STALE)" -ge 1 ]; do sleep 1; done
+wait_for 120 "the alert email" has_email 'STALE: shopper numbers'
 say "ALERT EMAIL received. From here on, only deliverables/runbook.md, 'Drill 1'"
 say "step 1, docker compose ps stream: $(docker compose ps -a stream --format '{{.Status}}')"
+restarted=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 docker compose up -d stream > /dev/null 2>&1
 say "step 2, docker compose up -d stream"
-restarted=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-until docker compose logs --since "$restarted" stream 2> /dev/null | grep -q 'batch='; do sleep 1; done
+wait_for 180 "a new batch" has_new_batch "$restarted"
 say "step 3, first new batch line"
-until docker compose exec -T monitor python3 jobs/monitor.py --status | grep -q '^HEALTHY'; do sleep 2; done
+wait_for 180 "a healthy pipeline" is_healthy
 say "step 4, status command says HEALTHY"
-until [ "$(emails CLEARED)" -ge 1 ]; do sleep 1; done
+wait_for 180 "the all-clear email" has_email 'CLEARED: shopper numbers'
 say "ALL-CLEAR EMAIL received"
-wait $feed
-say "live feed ended"
-sleep 20
-say "step 5, recount from the landing folder:"
-python3 tests/compare_with_expected.py landing kloudkart
-docker compose exec -T monitor python3 jobs/monitor.py --status
+wait_for_feed
+say "step 5:"
+recount
+status
 echo; echo "Job log:"
-docker compose logs stream --no-log-prefix --since "$started" | grep -E 'Z (root|writer)' | cut -c12-160
+job_lines "$started" | grep -E 'Z (root|writer)' | cut -c12-160
 echo; echo "Monitor log:"
 docker compose logs monitor --no-log-prefix --since "$started" | cut -c12-
+echo; echo "PASSED: recovered from a kill in the middle of a batch, and every row is accounted for"

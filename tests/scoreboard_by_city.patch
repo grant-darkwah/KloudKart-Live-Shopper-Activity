@@ -1,0 +1,105 @@
+--- a/jobs/sql/merge.sql
++++ b/jobs/sql/merge.sql
+@@ -47,7 +47,9 @@
+ WHERE staged.is_data AND staged.reject_reason IS NULL;
+ 
+ -- 4. Store new events. The primary key skips exact copies, in this batch or any earlier one.
+-CREATE TEMP TABLE new_events (source text, position bigint, minute timestamptz, category text, kind text)
++CREATE TEMP TABLE new_events (
++    source text, position bigint, minute timestamptz, category text, city text, kind text
++)
+ ON COMMIT DROP;
+ 
+ WITH inserted AS (
+@@ -67,19 +69,19 @@
+     WHERE NOT valid.is_resent
+     ORDER BY valid.batch_file, valid.position
+     ON CONFLICT (event_key) DO NOTHING
+-    RETURNING source, position, date_trunc('minute', event_time), category, kind
++    RETURNING source, position, date_trunc('minute', event_time), category, split_part(city, ',', 1), kind
+ )
+ INSERT INTO new_events SELECT * FROM inserted;
+ 
+ -- 5. Add only those new events to the scoreboard, so a duplicate can never reach it.
+-INSERT INTO scoreboard_minute AS board (minute, category, views, carts, purchases)
+-SELECT minute, category,
++INSERT INTO scoreboard_minute AS board (minute, category, city, views, carts, purchases)
++SELECT minute, category, city,
+        count(*) FILTER (WHERE kind = 'view'),
+        count(*) FILTER (WHERE kind = 'cart'),
+        count(*) FILTER (WHERE kind = 'purchase')
+ FROM new_events
+-GROUP BY minute, category
+-ON CONFLICT (minute, category) DO UPDATE
++GROUP BY minute, category, city
++ON CONFLICT (minute, category, city) DO UPDATE
+ SET views      = board.views + excluded.views,
+     carts      = board.carts + excluded.carts,
+     purchases  = board.purchases + excluded.purchases,
+--- a/jobs/sql/rebuild_scoreboard.sql
++++ b/jobs/sql/rebuild_scoreboard.sql
+@@ -20,20 +20,21 @@
+ CREATE TABLE scoreboard_minute (
+     minute     timestamptz NOT NULL,
+     category   text NOT NULL,                                  -- CHANGE HERE: grouping columns
++    city       text NOT NULL,
+     views      bigint NOT NULL DEFAULT 0,
+     carts      bigint NOT NULL DEFAULT 0,
+     purchases  bigint NOT NULL DEFAULT 0,
+     updated_at timestamptz NOT NULL DEFAULT now(),
+-    PRIMARY KEY (minute, category)                             -- CHANGE HERE
++    PRIMARY KEY (minute, category, city)                       -- CHANGE HERE
+ );
+ 
+-INSERT INTO scoreboard_minute (minute, category, views, carts, purchases)
+-SELECT date_trunc('minute', event_time), category,             -- CHANGE HERE
++INSERT INTO scoreboard_minute (minute, category, city, views, carts, purchases)
++SELECT date_trunc('minute', event_time), category, split_part(city, ',', 1), -- CHANGE HERE
+        count(*) FILTER (WHERE kind = 'view'),
+        count(*) FILTER (WHERE kind = 'cart'),
+        count(*) FILTER (WHERE kind = 'purchase')
+ FROM events
+-GROUP BY 1, 2;                                                 -- CHANGE HERE
++GROUP BY 1, 2, 3;                                              -- CHANGE HERE
+ COMMIT;
+ 
+ -- The totals must be identical in all three rows, whatever the grouping.
+--- a/jobs/sql/schema.sql
++++ b/jobs/sql/schema.sql
+@@ -49,11 +49,12 @@
+ CREATE TABLE IF NOT EXISTS scoreboard_minute (
+     minute     timestamptz NOT NULL,
+     category   text NOT NULL,
++    city       text NOT NULL,
+     views      bigint NOT NULL DEFAULT 0,
+     carts      bigint NOT NULL DEFAULT 0,
+     purchases  bigint NOT NULL DEFAULT 0,
+     updated_at timestamptz NOT NULL DEFAULT now(),
+-    PRIMARY KEY (minute, category)
++    PRIMARY KEY (minute, category, city)
+ );
+ 
+ CREATE TABLE IF NOT EXISTS duplicate_rows (
+@@ -113,18 +114,18 @@
+ -- Check 2: must return no rows. Each row is a scoreboard line that disagrees with the events.
+ CREATE OR REPLACE VIEW check_scoreboard AS
+ WITH recounted AS (
+-    SELECT date_trunc('minute', event_time) AS minute, category,
++    SELECT date_trunc('minute', event_time) AS minute, category, split_part(city, ',', 1) AS city,
+            count(*) FILTER (WHERE kind = 'view')     AS views,
+            count(*) FILTER (WHERE kind = 'cart')     AS carts,
+            count(*) FILTER (WHERE kind = 'purchase') AS purchases
+     FROM events
+-    GROUP BY 1, 2
++    GROUP BY 1, 2, 3
+ )
+-SELECT minute, category, board.views, board.carts, board.purchases,
++SELECT minute, category, city, board.views, board.carts, board.purchases,
+        recounted.views AS recounted_views, recounted.carts AS recounted_carts,
+        recounted.purchases AS recounted_purchases
+ FROM scoreboard_minute AS board
+-FULL JOIN recounted USING (minute, category)
++FULL JOIN recounted USING (minute, category, city)
+ WHERE (board.views, board.carts, board.purchases)
+       IS DISTINCT FROM (recounted.views, recounted.carts, recounted.purchases);
+ 
