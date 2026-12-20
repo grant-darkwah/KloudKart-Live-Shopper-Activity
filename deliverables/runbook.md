@@ -137,9 +137,11 @@ stops with an error. No count is harmed, but the numbers stand still until step 
    ```
    The three rows it prints must have identical totals. If they differ, go to "Undo" below. From now until
    the job starts, the scoreboard check is not available. That is expected.
-5. In `.env`, set `CHECKPOINT_NAME` to a new name, such as `stream_events_v2`. The old checkpoint stays
-   where it is; do not delete it.
-6. Start the job: `docker compose up -d stream`. Expect a STALE email followed by an all-clear, because the
+5. In `.env`, set `CHECKPOINT_NAME` to a name never used before, such as `stream_events_v2`. The old
+   checkpoint stays where it is; do not delete it. Run `echo $CHECKPOINT_NAME`: it must print nothing, because
+   a value in your shell quietly wins over `.env`. If it prints a name, run `unset CHECKPOINT_NAME`.
+6. Start the job: `docker compose up -d stream`. Its first log line, `streaming from ... checkpoint ...`, must
+   end with the new name. Expect a STALE email followed by an all-clear, because the
    numbers stand still for about a minute. It reads the whole `landing/` folder again, recognises
    every file it already stored, and adds only those that arrived while it was stopped.
 7. Run the status command. It must say `HEALTHY`, `difference 0`, and 0 scoreboard lines that disagree.
