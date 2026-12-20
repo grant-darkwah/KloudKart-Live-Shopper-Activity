@@ -1,0 +1,87 @@
+Run on 2026-12-20, times in UTC: bash tests/rehearse_drill_1.sh
+21:01:50Z live feed started
+21:02:36Z a batch is half written: transaction open for 3.0 s, not committed
+21:02:41Z JOB KILLED. Visible to queries at that moment: 93098 events, 1217 files
+21:02:50Z after the database undid the batch:            93098 events, 1217 files, connections writing: 0
+21:03:21Z ALERT EMAIL received. From here on, only deliverables/runbook.md, 'Drill 1'
+21:03:22Z step 1, docker compose ps stream: Exited (137) 42 seconds ago
+21:03:26Z step 2, docker compose up -d stream
+21:05:19Z step 3, first new batch line
+21:06:34Z step 4, status command says HEALTHY
+21:06:51Z ALL-CLEAR EMAIL received
+21:06:53Z live feed ended
+21:06:53Z step 5:
+21:07:13Z recount from the landing folder:
+same   rows {'landed': 103491, 'events': 100024, 'duplicates': 2932, 'rejected': 535}
+same   reasons {'unreadable time': 268, 'cut-off row': 267, 'same contents, new ID, same file': 316, 'exact copy': 2616}
+same   scoreboard {'Groceries': {'cart': 2975, 'purchase': 559, 'view': 19293}, 'Phones and Accessories': {'cart': 3941, 'purchase': 909, 'view': 26547}, 'Fashion': {'cart': 2776, 'purchase': 512, 'view': 19103}, 'Appliances': {'cart': 3009, 'purchase': 848, 'view': 19552}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key
+HEALTHY 
+stalest rows, now or in the last minute: 12 s (limit 30 s)
+files waiting: 0
+last file arrived: 52 s ago
+rows landed 103491 = events 100024 + duplicates 2932 + rejected 535, difference 0
+scoreboard lines that disagree with the events: 0
+
+Job log:
+21:02:03,766Z writer batch=259 files=3 rows=263 new_events=263 slowest_file_s=12.4 write_s=0.2
+21:02:13,005Z writer batch=260 files=4 rows=291 new_events=289 slowest_file_s=12.6 write_s=0.2
+21:02:22,463Z writer batch=261 files=3 rows=297 new_events=292 slowest_file_s=10.0 write_s=0.1
+21:04:40,731Z root streaming from /opt/kloudkart/landing, checkpoint /opt/kloudkart/checkpoints/stream_events
+21:05:16,783Z writer batch=262 files=3 rows=133 new_events=128 slowest_file_s=175.3 write_s=0.2
+21:05:31,251Z writer batch=263 files=56 rows=4555 new_events=4491 slowest_file_s=180.7 write_s=1.4
+21:05:35,934Z writer batch=264 files=5 rows=309 new_events=306 slowest_file_s=16.4 write_s=0.1
+21:05:43,469Z writer batch=265 files=2 rows=159 new_events=156 slowest_file_s=8.9 write_s=0.1
+21:05:54,125Z writer batch=266 files=4 rows=342 new_events=333 slowest_file_s=13.5 write_s=0.2
+21:06:03,390Z writer batch=267 files=3 rows=285 new_events=280 slowest_file_s=10.7 write_s=0.1
+21:06:12,982Z writer batch=268 files=3 rows=177 new_events=171 slowest_file_s=11.2 write_s=0.2
+21:06:24,638Z writer batch=269 files=4 rows=306 new_events=299 slowest_file_s=13.9 write_s=0.2
+21:06:32,873Z writer batch=270 files=3 rows=167 new_events=162 slowest_file_s=10.1 write_s=0.1
+21:06:43,338Z writer batch=271 files=3 rows=255 new_events=247 slowest_file_s=11.5 write_s=0.2
+21:06:53,024Z writer batch=272 files=3 rows=266 new_events=263 slowest_file_s=12.1 write_s=0.1
+21:07:01,993Z writer batch=273 files=1 rows=91 new_events=90 slowest_file_s=12.0 write_s=0.1
+
+Monitor log:
+21:01:39,248Z monitor lag_s=12.6 waiting=0 ok 
+21:01:50,002Z monitor lag_s=0.0 waiting=0 ok 
+21:01:59,480Z monitor lag_s=7.4 waiting=3 ok 
+21:02:09,094Z monitor lag_s=12.4 waiting=3 ok 
+21:02:19,188Z monitor lag_s=12.6 waiting=3 ok 
+21:02:29,402Z monitor lag_s=10.0 waiting=3 ok 
+21:02:39,352Z monitor lag_s=17.4 waiting=6 ok 
+21:02:49,191Z monitor lag_s=27.4 waiting=10 ok 
+21:02:59,348Z monitor lag_s=37.4 waiting=13 BAD 
+21:03:09,283Z monitor lag_s=47.4 waiting=16 BAD 
+21:03:19,347Z monitor lag_s=57.4 waiting=20 BAD 
+21:03:19,469Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+21:03:29,685Z monitor lag_s=67.4 waiting=23 BAD 
+21:03:39,809Z monitor lag_s=77.4 waiting=26 BAD 
+21:03:49,544Z monitor lag_s=87.4 waiting=29 BAD 
+21:03:59,492Z monitor lag_s=97.4 waiting=33 BAD 
+21:04:09,513Z monitor lag_s=107.5 waiting=36 BAD 
+21:04:19,546Z monitor lag_s=117.5 waiting=39 BAD 
+21:04:29,655Z monitor lag_s=127.5 waiting=43 BAD 
+21:04:39,665Z monitor lag_s=137.5 waiting=46 BAD 
+21:04:49,410Z monitor lag_s=147.5 waiting=49 BAD 
+21:04:59,554Z monitor lag_s=157.5 waiting=53 BAD 
+21:05:09,601Z monitor lag_s=167.5 waiting=56 BAD 
+21:05:19,615Z monitor lag_s=175.3 waiting=56 BAD 
+21:05:30,665Z monitor lag_s=178.5 waiting=60 BAD 
+21:05:39,557Z monitor lag_s=180.7 waiting=2 BAD 
+21:05:49,656Z monitor lag_s=8.9 waiting=3 ok 
+21:05:59,549Z monitor lag_s=13.5 waiting=3 ok 
+21:06:09,751Z monitor lag_s=10.7 waiting=3 ok 
+21:06:20,352Z monitor lag_s=11.2 waiting=3 ok 
+21:06:29,951Z monitor lag_s=13.9 waiting=3 ok 
+21:06:39,478Z monitor lag_s=10.1 waiting=3 ok 
+21:06:49,898Z monitor lag_s=11.5 waiting=3 ok 
+21:06:49,977Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+21:06:59,654Z monitor lag_s=12.1 waiting=1 ok 
+21:07:09,471Z monitor lag_s=12.0 waiting=0 ok 
+21:07:19,463Z monitor lag_s=0.0 waiting=0 ok 
+21:07:29,951Z monitor lag_s=0.0 waiting=0 ok 
+21:07:40,456Z monitor lag_s=0.0 waiting=0 ok 
+
+PASSED: recovered from a kill in the middle of a batch, and every row is accounted for

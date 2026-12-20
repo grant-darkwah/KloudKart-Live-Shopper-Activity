@@ -1,0 +1,40 @@
+Run on 2026-12-20, times in UTC: bash tests/demonstrate_alert.sh
+20:57:51Z live feed started
+20:58:26Z streaming job frozen
+20:59:48Z streaming job released
+21:01:29Z live feed ended
+
+Monitor log:
+20:57:50,048Z monitor lag_s=0.0 waiting=0 ok 
+20:57:59,274Z monitor lag_s=6.5 waiting=3 ok 
+20:58:09,047Z monitor lag_s=16.5 waiting=6 ok 
+20:58:19,060Z monitor lag_s=26.5 waiting=9 ok 
+20:58:29,074Z monitor lag_s=36.5 waiting=13 BAD 
+20:58:38,993Z monitor lag_s=46.5 waiting=16 BAD 
+20:58:49,000Z monitor lag_s=56.6 waiting=19 BAD 
+20:58:49,273Z monitor email sent: [Kloud Kart] STALE: shopper numbers are behind
+20:58:58,956Z monitor lag_s=66.6 waiting=23 BAD 
+20:59:09,274Z monitor lag_s=76.6 waiting=26 BAD 
+20:59:19,024Z monitor lag_s=86.6 waiting=29 BAD 
+20:59:29,352Z monitor lag_s=96.6 waiting=33 BAD 
+20:59:39,101Z monitor lag_s=106.6 waiting=36 BAD 
+20:59:49,002Z monitor lag_s=116.6 waiting=39 BAD 
+20:59:59,148Z monitor lag_s=125.4 waiting=40 BAD 
+21:00:09,349Z monitor lag_s=127.6 waiting=43 BAD 
+21:00:18,890Z monitor lag_s=129.3 waiting=2 BAD 
+21:00:29,094Z monitor lag_s=10.0 waiting=2 ok 
+21:00:39,197Z monitor lag_s=10.5 waiting=3 ok 
+21:00:49,221Z monitor lag_s=11.6 waiting=3 ok 
+21:00:59,147Z monitor lag_s=12.3 waiting=3 ok 
+21:01:09,186Z monitor lag_s=13.8 waiting=3 ok 
+21:01:19,158Z monitor lag_s=11.4 waiting=3 ok 
+21:01:29,292Z monitor lag_s=11.6 waiting=3 ok 
+21:01:29,368Z monitor email sent: [Kloud Kart] CLEARED: shopper numbers are fresh again
+
+Inbox, oldest first:
+20:58:49Z to analyst-on-call@kloudkart.example | [Kloud Kart] STALE: shopper numbers are behind
+    What is wrong: 19 files are waiting; the oldest rows are 57 seconds old. The limit is 30 seconds. What it means: the scoreboard is missing the latest activity. What it already shows is right. Who acts...
+21:01:29Z to analyst-on-call@kloudkart.example | [Kloud Kart] CLEARED: shopper numbers are fresh again
+    New shopper activity is visible within 30 seconds again. The problem lasted about 2.0 minutes. Worst delay seen: 129 seconds. Nothing to do now. Rows that were waiting have been added.
+
+PASSED: one alert, then one all-clear

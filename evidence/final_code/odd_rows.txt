@@ -1,0 +1,2 @@
+Run on 2026-12-20, times in UTC: python3 tests/check_odd_rows.py
+PASSED: 23 odd rows and 5 odd files handled as expected

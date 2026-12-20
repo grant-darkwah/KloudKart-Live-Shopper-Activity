@@ -1,0 +1,9 @@
+Run on 2026-12-20: python3 tests/check_alert_rules.py
+ok      always healthy []
+ok      two bad checks, as after a crash that heals itself []
+ok      one bad check every minute of a two-hour sale []
+ok      behind for 5 minutes [(120, 'alert'), (460, 'clear')]
+ok      behind for a whole two-hour sale [(20, 'alert'), (1820, 'reminder'), (3620, 'reminder'), (5420, 'reminder'), (7260, 'clear')]
+ok      on and off while recovering: one alert, one all-clear [(20, 'alert'), (620, 'clear')]
+ok      an email that was not delivered is tried again
+PASSED

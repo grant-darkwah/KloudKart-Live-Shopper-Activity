@@ -1,0 +1,15 @@
+Run on 2026-12-20, times in UTC: python3 tests/prove_queue_safety.py
+21:29:28Z topic test-20261220-212913, 3 partitions
+21:30:57Z job killed with kill -9 while the feed runs; 0 rows stored
+21:32:36Z 1. live feed, job killed and restarted: 3219|3177|29|13|0 (landed|events|duplicates|rejected|difference)
+21:32:36Z     PASSED: the database matches the answer key
+21:32:38Z     seconds from queue to queryable, median, worst, files over 30 s: 86.0|133.9|38
+21:33:18Z 2. files sent again, onto the topic: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+21:33:18Z     PASSED: the database matches the answer key
+21:33:20Z     events and scoreboard unchanged
+21:34:52Z 3. checkpoint deleted, whole topic read again: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+21:34:52Z     PASSED: the database matches the answer key
+21:34:54Z     events and scoreboard unchanged
+21:38:13Z 4. same topic in batches of 60 rows: 4816|3177|1620|19|0 (landed|events|duplicates|rejected|difference)
+21:38:13Z     PASSED: the database matches the answer key
+21:38:13Z PASSED: nothing lost, nothing counted twice

@@ -1,0 +1,7 @@
+Run on 2026-12-20: python3 tests/compare_with_expected.py landing kloudkart, after all the runs above
+same   rows {'landed': 116189, 'events': 112540, 'duplicates': 3046, 'rejected': 603}
+same   reasons {'unreadable time': 302, 'cut-off row': 301, 'same contents, new ID, same file': 352, 'exact copy': 2694}
+same   scoreboard {'Groceries': {'cart': 3347, 'purchase': 625, 'view': 21711}, 'Phones and Accessories': {'cart': 4433, 'purchase': 1021, 'view': 29893}, 'Fashion': {'cart': 3114, 'purchase': 568, 'view': 21497}, 'Appliances': {'cart': 3385, 'purchase': 962, 'view': 21984}}
+same   scoreboard lines that disagree with events 0
+same   files not marked queryable 0
+PASSED: the database matches the answer key

@@ -1,0 +1,18 @@
+Run on 2026-12-20, times in UTC: python3 tests/prove_duplicate_safety.py
+20:57:51Z 399 flash-sale files, arriving in scrambled order
+20:59:52Z killed with kill -9 during: 13678: COPY staged_rows (source, position, batch_file, landed_at, is_data, re
+20:59:54Z     files recorded before 0, after 0
+21:02:12Z killed with kill -9 during: 14441: -- Move one staged batch into the real tables. Runs inside a single tr
+21:02:15Z     files recorded before 0, after 0
+21:05:12Z 1. after two kills, scrambled order: 68451|67706|399|346|0 (landed|events|duplicates|rejected|difference)
+21:05:12Z     PASSED: the database matches the answer key
+21:07:21Z 2. batch 1 repeated after it was already saved: 68451|67706|399|346|0 (landed|events|duplicates|rejected|difference)
+21:07:21Z     PASSED: the database matches the answer key
+21:07:22Z     events and scoreboard unchanged
+21:11:33Z 3. 200 files sent again under new names: 103879|67706|35644|529|0 (landed|events|duplicates|rejected|difference)
+21:11:33Z     PASSED: the database matches the answer key
+21:11:38Z     events and scoreboard unchanged
+21:16:33Z 4. checkpoint deleted, all files read again: 103879|67706|35644|529|0 (landed|events|duplicates|rejected|difference)
+21:16:33Z     PASSED: the database matches the answer key
+21:16:34Z     events and scoreboard unchanged
+21:16:34Z PASSED: nothing lost, nothing counted twice
