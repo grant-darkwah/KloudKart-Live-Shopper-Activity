@@ -17,14 +17,17 @@ from pathlib import Path
 
 import psycopg
 
-from lib.alert_rules import AlertRules
+from lib.alert_rules import (
+    BAD_CHECKS_TO_FIRE,
+    CHECK_EVERY,
+    GOOD_SECONDS_TO_CLEAR,
+    REMINDER_SECONDS,
+    AlertRules,
+)
 from lib.cart_watch import read_categories, write_cart_email
+from lib.logs import start_logging
 
 TARGET_SECONDS = 30  # agreed with Nana: from a file landing to its rows being queryable
-CHECK_EVERY = 10
-BAD_CHECKS_TO_FIRE = 3  # a crash that heals itself in under a minute should not wake anyone
-GOOD_SECONDS_TO_CLEAR = 60
-REMINDER_SECONDS = 30 * 60
 QUIET_FEED_SECONDS = 10 * 60  # the storefront normally sends a file every 3 seconds
 CART_CHECK_EVERY = 60
 CART_GOOD_SECONDS_TO_CLEAR = 5 * 60
@@ -194,8 +197,7 @@ def main():
     if arguments.status:
         print_status(landing)
         return
-    logging.Formatter.converter = time.gmtime
-    logging.basicConfig(level=logging.INFO, format="%(asctime)sZ %(name)s %(message)s")
+    start_logging()
     watch(landing)
 
 

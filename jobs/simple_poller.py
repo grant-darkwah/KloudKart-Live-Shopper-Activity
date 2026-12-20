@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from lib.arguments import positive_number
+from lib.logs import start_logging
 from lib.rules import CATEGORY_OF_LABEL, COLUMNS, HEADER, KIND_OF_EVENT_TYPE, STAGED_COLUMNS
 from lib.writer import BatchWriter
 
@@ -135,8 +136,7 @@ def main():
     parser.add_argument("--max-files", type=positive_number, default=1000, help="most files in one batch")
     parser.add_argument("--catch-up", action="store_true", help="process what has landed, then stop")
     arguments = parser.parse_args()
-    logging.Formatter.converter = time.gmtime
-    logging.basicConfig(level=logging.INFO, format="%(asctime)sZ %(name)s %(message)s")
+    start_logging()
 
     writer = BatchWriter()
     # The database is the bookmark: there is no checkpoint to lose.

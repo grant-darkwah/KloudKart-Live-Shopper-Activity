@@ -1,5 +1,11 @@
 """When to send an alert, a reminder and an all-clear. No clock, database or email in here."""
 
+# The reasons for these values are in deliverables/runbook.md, "Why these limits".
+CHECK_EVERY = 10
+BAD_CHECKS_TO_FIRE = 3  # a crash that heals itself in under a minute should not wake anyone
+GOOD_SECONDS_TO_CLEAR = 60
+REMINDER_SECONDS = 30 * 60
+
 
 class AlertRules:
     """Turns a series of good and bad checks into as few messages as possible."""

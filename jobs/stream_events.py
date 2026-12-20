@@ -6,11 +6,11 @@ Run: docker compose exec spark spark-submit /opt/kloudkart/jobs/stream_events.py
 import argparse
 import logging
 import os
-import time
 
 from pyspark.sql import SparkSession
 
 from lib.arguments import positive_number
+from lib.logs import start_logging
 from lib.reader import read_folder, read_topic
 from lib.validate import clean
 from lib.writer import BatchWriter
@@ -37,8 +37,7 @@ def read_lines(spark, arguments):
 
 def main():
     arguments = parse_arguments()
-    logging.Formatter.converter = time.gmtime
-    logging.basicConfig(level=logging.INFO, format="%(asctime)sZ %(name)s %(message)s")
+    start_logging()
     logging.getLogger("py4j").setLevel(logging.WARNING)
 
     spark = (
