@@ -77,15 +77,10 @@ def main():
             f"matches real price in {right}"
         )
 
-    revenue = sum(
-        number(row["quantity"]) * number(row["unit_price"])
-        for row in sales
-        if number(row["unit_price"]) and number(row["quantity"]) > 0
-    )
+    usable = [row for row in sales if number(row["unit_price"]) and number(row["quantity"]) > 0]
+    revenue = sum(number(row["quantity"]) * number(row["unit_price"]) for row in usable)
     in_cedis = sum(
-        number(row["quantity"]) * number(row["unit_price"]) / (100 if row["currency"] == "GHp" else 1)
-        for row in sales
-        if number(row["unit_price"]) and number(row["quantity"]) > 0
+        number(row["quantity"]) * number(row["unit_price"]) / (100 if row["currency"] == "GHp" else 1) for row in usable
     )
     print(f"sales value ignoring currency: {revenue:,.0f} | with pesewas converted: {in_cedis:,.0f}")
 

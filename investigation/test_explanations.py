@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from itertools import combinations
 
 from examine_oddities import load
-from profile_feed import COLUMNS, read_folder_argument, show
+from profile_feed import COLUMNS, file_time, read_folder_argument, show
 
 CLEAN_CATEGORIES = {"Phones and Accessories", "Groceries", "Appliances", "Fashion"}
 
@@ -84,13 +84,9 @@ def lateness(rows):
 def file_order(folder):
     paths = sorted(folder.glob("events_*.csv"), key=lambda path: path.stat().st_mtime_ns)
     numbers = [int(path.name.split("_")[1]) for path in paths]
-    late = [(numbers[i - 1], numbers[i]) for i in range(1, len(numbers)) if numbers[i] < numbers[i - 1]]
+    late = [(before, after) for before, after in zip(numbers, numbers[1:], strict=False) if after < before]
     print("\n== files landing after a higher number:", len(late), late[:10])
-    gaps = [
-        path.stat().st_mtime
-        - datetime.strptime(path.name[14:29], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc).timestamp()
-        for path in paths
-    ]
+    gaps = [path.stat().st_mtime - file_time(path.name).timestamp() for path in paths]
     print("landing time minus file name time, seconds: min", round(min(gaps), 1), "max", round(max(gaps), 1))
 
 

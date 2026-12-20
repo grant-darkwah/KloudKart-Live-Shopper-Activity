@@ -26,6 +26,11 @@ def read_folder_argument(description):
     return folder
 
 
+def file_time(name):
+    """When the feed named the file: events_000001_20261219T145232.csv gives 14:52:32 UTC."""
+    return datetime.strptime(Path(name).stem.split("_")[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+
+
 def shape(value):
     """Replace digits with 9 and letters with a, so formats can be counted."""
     return re.sub(r"[A-Za-z]", "a", re.sub(r"\d", "9", value))
@@ -112,13 +117,12 @@ def report_lateness(rows):
     for path, _, _, fields in rows:
         event_time = parse_time(fields[1])
         if event_time:
-            written = datetime.strptime(path.stem.split("_")[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
-            delays[shape(fields[1])].append((written - event_time).total_seconds())
+            delays[shape(fields[1])].append((file_time(path.name) - event_time).total_seconds())
     print("\n== seconds from event to file name time, by time format")
     for name, values in delays.items():
         values.sort()
         points = [values[int(share * (len(values) - 1))] for share in (0, 0.01, 0.5, 0.9, 0.99, 0.999, 1)]
-        print(f"{name:<34} n={len(values):>6} min/p1/p50/p90/p99/p99.9/max", [round(p) for p in points])
+        print(f"{name:<34} n={len(values):>6} min/p1/p50/p90/p99/p99.9/max", [round(point) for point in points])
     everything = [delay for values in delays.values() for delay in values]
     edges = [-3600, -60, 0, 60, 300, 600, 1800, 3600, 7200, 14400, 86400]
     print("later than (s):", {edge: sum(delay > edge for delay in everything) for edge in edges})

@@ -4,10 +4,9 @@ Run: python3 investigation/examine_oddities.py samples/normal
 """
 
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 from statistics import median
 
-from profile_feed import COLUMNS, parse_time, read_folder_argument, read_rows, shape, show
+from profile_feed import COLUMNS, file_time, parse_time, read_folder_argument, read_rows, shape, show
 
 KIND = {
     **dict.fromkeys(["view", "View", "product_view", "PAGE_VIEW"], "view"),
@@ -162,9 +161,9 @@ def files(rows):
     for row in rows:
         total[row["file"]] += 1
         if row["time"]:
-            written = datetime.strptime(row["file"][14:29], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
-            by_file[row["file"]].append((written - row["time"]).total_seconds())
-            late[row["kind"]] += (written - row["time"]).total_seconds() > 300
+            delay = (file_time(row["file"]) - row["time"]).total_seconds()
+            by_file[row["file"]].append(delay)
+            late[row["kind"]] += delay > 300
     whole = {name: round(min(delays)) for name, delays in by_file.items() if min(delays) > 60}
     print("\n== files where every event is over 60 s old:", len(whole), dict(list(whole.items())[:12]))
     print("events over 5 min late by kind:", dict(late))
